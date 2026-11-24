@@ -13,5 +13,6 @@
     "backgroundColor": "#F7F5FF",
     "pullRefresh": false,
     "allowsBounceVertical": "NO"
-  }
+  },
+  "useDynamicPlugins": true
 }
