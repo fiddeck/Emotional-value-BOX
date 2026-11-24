@@ -48,6 +48,29 @@ python agent.py --prompt "今天被领导当众批评了，觉得自己特别没
 
 没有 Key 也能跑：模型不可用时自动降级为本地规则引擎，结果里会标记 `degraded: true`。
 
+不确定环境里的地址能不能通？先自检：
+
+```bash
+python agent.py --selfcheck
+# 打印环境变量状态（Key 只显示长度）、推导出的端点、每个端点的 HTTP 状态与耗时
+# 退出码：0 至少一个端点可用；2 缺少 API Key；1 端点全部不可用
+```
+
+本地自测（PowerShell）需要自己设这三个变量，赛题检测环境由平台预置、无需设置：
+
+```powershell
+$env:DASHSCOPE_API_KEY="sk-xxxx"
+$env:OPENAI_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"
+$env:DASHSCOPE_BASE_URL="https://dashscope.aliyuncs.com/api/v1"
+python agent.py --selfcheck
+```
+
+代码里不读 .env、不读配置文件，只从进程环境变量取——这是赛题的硬性要求。
+
+端点推导规则：`OPENAI_BASE_URL`（以 `/v1` 结尾）拼 `/chat/completions`；
+`DASHSCOPE_BASE_URL`（以 `/api/v1` 结尾）拼 `/services/aigc/text-generation/generation`，
+再兜底试 `/chat/completions`。测试见 `python tools/test_endpoints.py`。
+
 ## 开发与自测
 
 ```bash

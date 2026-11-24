@@ -132,12 +132,22 @@ python agent.py --prompt "最近加班到崩溃" --model qwen3.7-plus --pretty
 # 可选：重抽（同一句话，不同 --redraw 抽到不同方案）
 python agent.py --prompt "今天被领导批评了" --redraw 3
 # 可选：排除已抽到的方案
-python agent.py --prompt "今天被领导批评了" --redraw 4 --exclude massage-88,clay-128</pre>
+python agent.py --prompt "今天被领导批评了" --redraw 4 --exclude massage-88,clay-128
+
+# 可选：自检模型端点（逐个探测，报告每个地址的可用性，不打印 Key）
+python agent.py --selfcheck</pre>
+<p class="note" style="margin:3mm 0"><code>--selfcheck</code> 会打印环境变量状态（Key 只显示长度）、推导出的端点，
+以及每个端点的 HTTP 状态与耗时；退出码 <code>0</code> 表示至少一个端点可用，
+<code>2</code> 表示缺少 <code>DASHSCOPE_API_KEY</code>，<code>1</code> 表示端点全部不可用。
+它不需要 <code>--prompt</code>，适合在检测环境里先确认连通性。</p>
 
 <table>
   <tr><th style="width:24%">项目</th><th>说明</th></tr>
   <tr><td>运行时</td><td>Python 3.12，仅标准库（argparse / json / urllib / logging / pathlib / re / random / hashlib），无第三方依赖。</td></tr>
-  <tr><td>模型调用</td><td>读取 <code>DASHSCOPE_API_KEY</code>、<code>OPENAI_BASE_URL</code> / <code>DASHSCOPE_BASE_URL</code>，走 Chat Completions；模型限定在赛题白名单内。</td></tr>
+  <tr><td>模型调用</td><td>读取 <code>DASHSCOPE_API_KEY</code>、<code>OPENAI_BASE_URL</code>（以 <code>/v1</code> 结尾）、<code>DASHSCOPE_BASE_URL</code>（以 <code>/api/v1</code> 结尾）。
+  端点按环境变量推导并逐个尝试：<code>OPENAI_BASE_URL + /chat/completions</code> →
+  <code>DASHSCOPE_BASE_URL + /services/aigc/text-generation/generation</code>（原生）→
+  <code>DASHSCOPE_BASE_URL + /chat/completions</code>；400/404/405/415/422 视为端点形态不匹配自动换下一个，401/403 直接报鉴权错误。模型限定在赛题白名单内。</td></tr>
   <tr><td>输出</td><td>stdout 单行 JSON（<code>ok / intent / emotion / prescription / candidates / blindbox / meta</code>）；<code>candidates[].reason</code> 是模型写的理由，<code>meta.picks_source</code> 标明候选由 <code>model</code> 还是 <code>rules</code> 产生；过程日志写 stderr 与 <code>$AGENT_LOG_DIR/agent.log</code>。</td></tr>
   <tr><td>退出码</td><td>0 成功；2 参数错误（缺 --prompt）；1 运行失败。</td></tr>
   <tr><td>容错</td><td>限流按 Retry-After / 指数退避重试；端点 404 自动切换；模型全部不可用时降级为本地规则引擎，仍返回完整业务结果并置 <code>degraded=true</code>。</td></tr>

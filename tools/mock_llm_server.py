@@ -44,6 +44,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        # 只认 OpenAI 兼容路径，其余返回 404，用来验证端点自动切换
+        if not self.path.endswith("/chat/completions"):
+            self._send(404, {"error": {"message": "no such endpoint: " + self.path}})
+            return
         _hits["n"] += 1
         n = _hits["n"]
         length = int(self.headers.get("Content-Length") or 0)
@@ -68,8 +72,10 @@ class Handler(BaseHTTPRequestHandler):
         elif PICKS_MODE == "empty":
             payload["picks"] = []
         else:
-            order = [ids[i] for i in (len(ids) - 1, 0, len(ids) // 2) if i < len(ids)]
-            payload["picks"] = [{"id": i, "reason": "模拟模型理由：" + str(n + 1)} for n, i in enumerate(dict.fromkeys(order))]
+            order = [ids[i] for i in (len(ids) - 1, 0, len(ids) // 2)
+                     if 0 <= i < len(ids)]
+            payload["picks"] = [{"id": pid, "reason": "模拟模型理由：" + str(k + 1)}
+                                for k, pid in enumerate(dict.fromkeys(order))]
 
         if MODE == "down" or (MODE == "flaky" and n <= 2):
             code = 503 if MODE == "down" else 429

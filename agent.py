@@ -73,6 +73,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="可选：第几次抽盒（默认 0；同一句话 + 不同 N 会抽到不同方案）")
     p.add_argument("--exclude", type=str, default="", metavar="IDS",
                    help="可选：逗号分隔的已抽到方案 id，抽盒时排除")
+    p.add_argument("--selfcheck", action="store_true",
+                   help="自检：按环境变量推导模型端点，逐个探测可用性后退出")
     return p
 
 
@@ -96,6 +98,18 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_OK
 
     log = setup_logging()
+
+    if args.selfcheck:
+        sys.path.insert(0, str(ROOT))
+        from core import llm
+        report = llm.probe()
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        log.info("selfcheck ok=%s reason=%s", report.get("ok"), report.get("reason"))
+        if report.get("ok"):
+            return EXIT_OK
+        # 缺少 Key 属于环境未就绪，与"端点不可用"区分开
+        return EXIT_USAGE if report.get("reason") == "missing_api_key" else EXIT_FAIL
+
     started = time.monotonic()
     deadline = started + TIME_BUDGET_SEC
 

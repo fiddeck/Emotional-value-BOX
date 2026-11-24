@@ -1,0 +1,10 @@
+﻿PASS  openai=https://gw.example.com/v1 dash=https://gw.example.com/api/v1
+PASS  openai=https://dashscope.aliyuncs.com/compatible-mode/v1 dash=https://dashscope.aliyuncs.com/api/v1
+PASS  openai=- dash=https://gw.example.com/api/v1
+FAIL  openai=https://gw.example.com/v1/ dash=-
+    got      https://gw.example.com/v1/chat/completions
+    got      https://gw.example.com/api/v1/services/aigc/text-generation/generation
+    expected https://gw.example.com/v1/chat/completions
+PASS  ������ַ��ȱʧʱ���ؿ��б�
+
+5 cases, 1 failed

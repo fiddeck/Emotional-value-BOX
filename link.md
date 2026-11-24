@@ -51,6 +51,7 @@
 
 ```bash
 python agent.py --version
+python agent.py --selfcheck          # 探测模型端点是否可达
 python agent.py --prompt "最近加班到崩溃，每天回家只想躺着"
 ```
 

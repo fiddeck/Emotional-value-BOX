@@ -1,0 +1,23 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 55680)
+Traceback (most recent call last):
+  File "D:\Python\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "D:\Python\Lib\http\server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\Python\Lib\http\server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "F:\´úÂë¿â\Agent\tools\mock_llm_server.py", line 75, in do_POST
+    order = [ids[i] for i in (len(ids) - 1, 0, len(ids) // 2) if i < len(ids)]
+             ~~~^^^
+IndexError: list index out of range
+----------------------------------------

@@ -1,12 +1,22 @@
 """千问模型客户端：仅使用标准库（urllib），零第三方依赖。
 
-约束落地
-- API Key / BaseURL 一律来自环境变量，不接受硬编码；
-- 仅允许赛题白名单模型；
-- 只调用 Chat Completions（OpenAI 兼容 / DashScope 原生），不用 Responses API、
-  不用内置工具、不上传文件；
-- 对限流、超时、5xx 做指数退避 + 抖动重试，并遵守 Retry-After；
-- 端点候选自动降级：OpenAI 兼容端点 404 时自动尝试 DashScope 原生端点。
+环境变量（赛题预置，禁止硬编码）
+- DASHSCOPE_API_KEY   Bearer token
+- OPENAI_BASE_URL     兼容 OpenAI 格式的地址，**以 /v1 结尾** → 直接拼 /chat/completions
+- DASHSCOPE_BASE_URL  DashScope 地址，**以 /api/v1 结尾** → 拼 /services/aigc/text-generation/generation
+
+端点推导（按优先级尝试，任一可用即返回）
+1. OPENAI_BASE_URL + /chat/completions                       （OpenAI 兼容格式，最常用）
+2. OPENAI_BASE_URL 去掉 /v1 后 + /api/v1/services/aigc/...    （同主机的 DashScope 原生）
+3. DASHSCOPE_BASE_URL + /services/aigc/text-generation/generation（DashScope 原生，路径与 /api/v1 正好衔接）
+4. DASHSCOPE_BASE_URL + /chat/completions                    （网关把 /api/v1 做成 OpenAI 兼容时）
+
+约定
+- 只调用 Chat Completions / 原生文本生成，不用 Responses API、不用内置工具、不上传文件；
+- 模型限定赛题白名单；
+- 429 / 5xx / 超时按 Retry-After 与指数退避重试；
+- 404 / 405 / 400 / 415 / 422 视为"端点形态不匹配"，自动换下一个候选端点；
+- 401 / 403 视为鉴权问题，直接报错（换端点也没用）。
 """
 from __future__ import annotations
 
@@ -30,11 +40,11 @@ DEFAULT_MODEL = "qwen3.6-flash"
 FALLBACK_MODEL = "qwen3.6-plus"
 
 _RETRY_HTTP = {408, 409, 425, 429, 500, 502, 503, 504}
+_MISMATCH_HTTP = {400, 404, 405, 415, 422}      # 端点形态不对，换一个
 _RETRY_HINTS = ("throttling", "requestlimit", "limitrequests", "rate limit",
                 "ratelimit", "too many requests", "flow control", "quota",
                 "allocated", "overload", "busy", "timeout")
 
-# 进程内记录已确认不存在的端点，避免每次都白跑一次 404
 _DEAD_ENDPOINTS: set[str] = set()
 
 
@@ -42,17 +52,34 @@ class LLMError(RuntimeError):
     """模型调用失败（重试耗尽或不可重试）。"""
 
 
+def _env(name: str) -> str:
+    return (os.environ.get(name) or "").strip().rstrip("/")
+
+
 def endpoint_candidates() -> List[Tuple[str, str]]:
-    """按优先级返回 [(url, style)]，全部来自环境变量。"""
+    """按优先级返回 [(url, style)]，全部由环境变量推导，不硬编码地址。"""
     out: List[Tuple[str, str]] = []
-    openai_base = (os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+
+    openai_base = _env("OPENAI_BASE_URL")
     if openai_base:
         out.append((f"{openai_base}/chat/completions", "openai"))
-    dash_base = (os.environ.get("DASHSCOPE_BASE_URL") or "").strip().rstrip("/")
+        if openai_base.endswith("/v1"):
+            host = openai_base[: -len("/v1")]
+            out.append((f"{host}/api/v1/services/aigc/text-generation/generation",
+                        "dashscope"))
+
+    dash_base = _env("DASHSCOPE_BASE_URL")
     if dash_base:
-        out.append((f"{dash_base}/chat/completions", "openai"))
         out.append((f"{dash_base}/services/aigc/text-generation/generation", "dashscope"))
-    return out
+        out.append((f"{dash_base}/chat/completions", "openai"))
+
+    seen: set[str] = set()
+    unique: List[Tuple[str, str]] = []
+    for url, style in out:
+        if url not in seen:
+            seen.add(url)
+            unique.append((url, style))
+    return unique
 
 
 def _api_key() -> str:
@@ -74,19 +101,48 @@ def _payload(style: str, model: str, messages: List[Dict[str, str]],
                            "max_tokens": max_tokens}}
 
 
+def _content_text(value: Any) -> str:
+    """兼容 content 为字符串或分段数组（[{type:text,text:...}]）两种返回。"""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        parts = []
+        for item in value:
+            if isinstance(item, dict):
+                parts.append(str(item.get("text") or ""))
+            elif isinstance(item, str):
+                parts.append(item)
+        return "".join(parts)
+    return ""
+
+
 def _extract(style: str, data: Dict[str, Any]) -> str:
     try:
         if style == "openai":
-            return data["choices"][0]["message"]["content"] or ""
+            return _content_text(data["choices"][0]["message"]["content"])
         out = data.get("output") or {}
         if "choices" in out:
-            return out["choices"][0]["message"]["content"] or ""
-        return out.get("text") or ""
+            return _content_text(out["choices"][0]["message"]["content"])
+        return _content_text(out.get("text"))
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise LLMError(f"无法解析模型响应: {str(data)[:400]}") from exc
 
 
-def _sleep_backoff(attempt: int, deadline: Optional[float], retry_after: Optional[float]) -> None:
+def _post_once(url: str, style: str, model: str, messages: List[Dict[str, str]],
+               temperature: float, max_tokens: int, timeout: float,
+               key: str) -> str:
+    """发一次请求；失败抛原始异常，由调用方决定重试还是换端点。"""
+    body = json.dumps(_payload(style, model, messages, temperature, max_tokens),
+                      ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return _extract(style, data)
+
+
+def _sleep_backoff(attempt: int, deadline: Optional[float],
+                   retry_after: Optional[float] = None) -> None:
     delay = retry_after if retry_after else min(2.0 ** attempt + random.uniform(0, 0.8), 20.0)
     if deadline is not None:
         delay = max(0.0, min(delay, deadline - time.monotonic()))
@@ -96,7 +152,7 @@ def _sleep_backoff(attempt: int, deadline: Optional[float], retry_after: Optiona
 
 def chat(messages: List[Dict[str, str]], *,
          model: str = DEFAULT_MODEL,
-         temperature: float = 0.3,
+         temperature: float = 0.4,
          max_tokens: int = 1200,
          max_retries: int = 4,
          timeout: float = 60.0,
@@ -110,33 +166,32 @@ def chat(messages: List[Dict[str, str]], *,
         raise LLMError("没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）")
 
     key = _api_key()
-    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
     last_err = ""
 
     for url, style in candidates:
-        body = json.dumps(_payload(style, model, messages, temperature, max_tokens),
-                          ensure_ascii=False).encode("utf-8")
         for attempt in range(max_retries + 1):
             if deadline is not None and time.monotonic() >= deadline - 5:
                 raise LLMError("接近整体执行时限，停止模型调用")
-
-            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    text = _extract(style, json.loads(resp.read().decode("utf-8")))
-                LOG.info("model=%s style=%s attempt=%d ok chars=%d", model, style, attempt, len(text))
+                text = _post_once(url, style, model, messages, temperature,
+                                  max_tokens, timeout, key)
+                LOG.info("model=%s style=%s attempt=%d ok chars=%d",
+                         model, style, attempt, len(text))
                 return text
 
             except urllib.error.HTTPError as exc:
                 raw = exc.read().decode("utf-8", "replace")[:600]
                 last_err = f"HTTP {exc.code}: {raw}"
-                if exc.code in (404, 405):
-                    LOG.warning("endpoint %s 不可用(%s)，切换下一个候选", url, exc.code)
+                if exc.code in _MISMATCH_HTTP:
+                    LOG.warning("端点 %s 形态不匹配(%s)，换下一个", url, exc.code)
                     _DEAD_ENDPOINTS.add(url)
                     break
+                if exc.code in (401, 403):
+                    raise LLMError(f"鉴权失败 {last_err}") from exc
                 retryable = (exc.code in _RETRY_HTTP
                              or any(h in raw.lower() for h in _RETRY_HINTS))
-                LOG.warning("model=%s attempt=%d %s retryable=%s", model, attempt, last_err, retryable)
+                LOG.warning("model=%s attempt=%d %s retryable=%s",
+                            model, attempt, last_err, retryable)
                 if not retryable:
                     raise LLMError(last_err) from exc
                 retry_after = None
@@ -153,9 +208,8 @@ def chat(messages: List[Dict[str, str]], *,
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
                 last_err = f"{type(exc).__name__}: {exc}"
                 reason = getattr(exc, "reason", exc)
-                # 连接被拒说明端点根本没起来：重试没有意义，直接换下一个候选端点
                 if isinstance(reason, ConnectionRefusedError) or isinstance(exc, ConnectionRefusedError):
-                    LOG.warning("endpoint %s 连接被拒，跳过", url)
+                    LOG.warning("端点 %s 连接被拒，跳过", url)
                     _DEAD_ENDPOINTS.add(url)
                     break
                 LOG.warning("model=%s attempt=%d %s (retryable)", model, attempt, last_err)
@@ -180,3 +234,73 @@ def chat_json(messages: List[Dict[str, str]], **kw) -> Dict[str, Any]:
         return json.loads(text[start:end + 1])
     except json.JSONDecodeError as exc:
         raise LLMError(f"模型 JSON 解析失败: {text[:200]}") from exc
+
+
+def env_status() -> Dict[str, Any]:
+    """报告环境变量状态（不打印 Key 内容，只看是否设置与长度）。"""
+    key = (os.environ.get("DASHSCOPE_API_KEY") or "").strip()
+    openai_base = _env("OPENAI_BASE_URL")
+    dash_base = _env("DASHSCOPE_BASE_URL")
+    status = {
+        "DASHSCOPE_API_KEY": ("已设置（长度 %d）" % len(key)) if key else "未设置",
+        "OPENAI_BASE_URL": openai_base or "未设置",
+        "DASHSCOPE_BASE_URL": dash_base or "未设置",
+    }
+    warnings: List[str] = []
+    if openai_base and not openai_base.endswith("/v1"):
+        warnings.append("OPENAI_BASE_URL 应以 /v1 结尾（当前不是，仍会尝试拼接）")
+    if dash_base and not dash_base.endswith("/api/v1"):
+        warnings.append("DASHSCOPE_BASE_URL 应以 /api/v1 结尾（当前不是，仍会尝试拼接）")
+    if not openai_base and not dash_base:
+        warnings.append("两个 BASE_URL 都没有设置，无法推导任何端点")
+    return {"values": status, "warnings": warnings}
+
+
+def probe(timeout: float = 20.0) -> Dict[str, Any]:
+    """自检：报告环境变量、推导出的端点，并逐个探测可用性（不泄露 Key）。"""
+    env = env_status()
+    endpoints = endpoint_candidates()
+    report: Dict[str, Any] = {
+        "ok": False,
+        "model": DEFAULT_MODEL,
+        "env": env["values"],
+        "warnings": env["warnings"],
+        "endpoints": [],
+    }
+
+    key = (os.environ.get("DASHSCOPE_API_KEY") or "").strip()
+    if not key:
+        # 本地没有 Key 是正常现象：赛题检测环境会预置。
+        report["reason"] = "missing_api_key"
+        report["hint"] = ("缺少 DASHSCOPE_API_KEY。本地自测请先设置；"
+                          "赛题检测环境由平台预置，无需设置。")
+        report["endpoints"] = [{"endpoint": url, "style": style, "skipped": True,
+                                "why": "缺少 API Key，未发起请求"}
+                               for url, style in endpoints]
+        return report
+
+    if not endpoints:
+        report["reason"] = "no_endpoint"
+        report["hint"] = "请设置 OPENAI_BASE_URL（以 /v1 结尾）或 DASHSCOPE_BASE_URL（以 /api/v1 结尾）。"
+        return report
+
+    for url, style in endpoints:
+        started = time.monotonic()
+        item: Dict[str, Any] = {"endpoint": url, "style": style}
+        try:
+            text = _post_once(url, style, DEFAULT_MODEL,
+                              [{"role": "user", "content": "ping"}],
+                              0.0, 16, timeout, key)
+            item.update(ok=True, ms=int((time.monotonic() - started) * 1000),
+                        reply=text[:40])
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", "replace")[:160]
+            item.update(ok=False, status=exc.code,
+                        ms=int((time.monotonic() - started) * 1000), error=raw)
+        except Exception as exc:      # noqa: BLE001 - 自检需要报告任何失败
+            item.update(ok=False, ms=int((time.monotonic() - started) * 1000),
+                        error=f"{type(exc).__name__}: {exc}")
+        report["endpoints"].append(item)
+
+    report["ok"] = any(item.get("ok") for item in report["endpoints"])
+    return report
