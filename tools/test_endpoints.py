@@ -1,6 +1,6 @@
 """端点推导单测：确认 DASHSCOPE_BASE_URL(/api/v1) 与 OPENAI_BASE_URL(/v1) 都拼对。
 
-不联网，只校验字符串规则。
+不联网，只校验字符串规则与去重。
 """
 from __future__ import annotations
 
@@ -14,34 +14,38 @@ sys.path.insert(0, str(ROOT))
 from core import llm  # noqa: E402
 
 CASES = [
-    # (OPENAI_BASE_URL, DASHSCOPE_BASE_URL, 期望候选顺序)
+    # 同一台网关同时给出 OpenAI 兼容与 DashScope 原生地址
     (
         "https://gw.example.com/v1",
         "https://gw.example.com/api/v1",
         [
             "https://gw.example.com/v1/chat/completions",
             "https://gw.example.com/api/v1/services/aigc/text-generation/generation",
+            "https://gw.example.com/compatible-mode/v1/chat/completions",
             "https://gw.example.com/api/v1/chat/completions",
         ],
     ),
+    # 官方 DashScope：compatible-mode/v1 + api/v1，重复项要去掉
     (
         "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "https://dashscope.aliyuncs.com/api/v1",
         [
             "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-            "https://dashscope.aliyuncs.com/compatible-mode/api/v1/services/aigc/text-generation/generation",
             "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation",
             "https://dashscope.aliyuncs.com/api/v1/chat/completions",
         ],
     ),
+    # 只有 DASHSCOPE_BASE_URL：要能从主机推出 compatible-mode
     (
         "",
         "https://gw.example.com/api/v1",
         [
+            "https://gw.example.com/compatible-mode/v1/chat/completions",
             "https://gw.example.com/api/v1/services/aigc/text-generation/generation",
             "https://gw.example.com/api/v1/chat/completions",
         ],
     ),
+    # 尾斜杠要归一化
     (
         "https://gw.example.com/v1/",
         "",
@@ -72,7 +76,6 @@ def main() -> int:
             for u in expected:
                 print("    expected", u)
 
-    # 缺环境变量时应明确报错而不是瞎猜
     os.environ.pop("OPENAI_BASE_URL", None)
     os.environ.pop("DASHSCOPE_BASE_URL", None)
     empty_ok = llm.endpoint_candidates() == []

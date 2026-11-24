@@ -18,7 +18,7 @@ App({
     } catch (e) {
       stored = null;
     }
-    this.globalData.profile = stored || { nickname: '朋友', budget: 60, history: [] };
+    this.globalData.profile = stored || { nickname: '你', budget: 60, history: [] };
 
     // 用户手动填过的后端地址优先
     var savedUrl = null;

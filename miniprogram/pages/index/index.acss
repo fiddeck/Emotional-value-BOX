@@ -31,9 +31,15 @@
 .btn { margin-top: 8rpx; }
 
 .last {
-  display: flex; align-items: center; margin-top: 48rpx; padding: 26rpx 28rpx;
+  display: flex; align-items: center; margin-top: 48rpx; padding: 22rpx 28rpx;
   background: rgba(255,255,255,0.72); border-radius: 24rpx;
 }
-.last-label { font-size: 22rpx; color: #8A85A6; margin-right: 18rpx; }
-.last-name { flex: 1; font-size: 27rpx; color: #241B4B; }
+.last-avatar {
+  width: 72rpx; height: 72rpx; line-height: 72rpx; text-align: center; flex: none;
+  border-radius: 50%; background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  color: #FFFFFF; font-size: 32rpx; margin-right: 20rpx;
+}
+.last-main { flex: 1; overflow: hidden; }
+.last-name { font-size: 27rpx; color: #241B4B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.last-label { margin-top: 4rpx; font-size: 22rpx; color: #8A85A6; }
 .last-arrow { color: #B6B1CC; font-size: 34rpx; }

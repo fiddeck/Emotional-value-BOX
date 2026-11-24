@@ -83,7 +83,8 @@
   <tr><td>盲盒抽取</td><td>在选中的 3 个方案里按疗愈指数加权随机；种子由"这句话 + 第几次抽"决定，所以<strong>每次「再抽一个」都会换结果</strong>，同时已抽到过的方案会被排除。检测环境给同一 prompt 与同一 <code>--redraw</code> 值时结果可复现。</td></tr>
   <tr><td>今日彩蛋</td><td>每次抽盒配一个小任务（20 字以内，今晚可做）。有模型时由千问现写；<strong>没有模型时从 15 条本地彩蛋池里按次数轮换</strong>，所以同一盒也能开出不同的彩蛋。</td></tr>
   <tr><td>情绪处方</td><td>共情话术 + 一句话建议 + 今晚可执行的三步小仪式。</td></tr>
-  <tr><td>我的盲盒</td><td>本地记录抽过的方案、消费金额统计、收藏；可切换模型后端地址。</td></tr>
+  <tr><td>我的盲盒</td><td>本地记录抽过的方案、消费金额统计；收藏可点击展开查看具体条目并逐条移除；昵称可编辑，头像默认「你」。</td></tr>
+  <tr><td>千问定制</td><td>当预设方案都不合适时，千问可以现场为你想一条（名称/价格/分类/理由），<strong>自动保存在本地，最多 30 条</strong>，下次分析时参与候选；可在「我的」里查看与删除。</td></tr>
   <tr><td>危机干预</td><td>识别高风险表达，展示热线与求助步骤，可一键拨号。</td></tr>
 </table>
 
@@ -95,7 +96,7 @@
   <li>报告页查看情绪等级、共情话术、三步小仪式与 3 个候选方案——每个方案下面那句紫色理由，是模型针对你这句倾诉写的。</li>
   <li>对方案不满意点「换一批 ↻」：排除当前 3 个并带上换批次序号——有模型时千问给出另一组方案与理由，没有模型时也会从同档位重新随机抽一组。</li>
   <li>点「抽一个盲盒」揭晓惊喜方案与「今日彩蛋」，可去详情页查看为什么是它；再点「再抽一个」一定换一个（自动排除刚抽到的）。</li>
-  <li>「我的」页查看历史记录、消费统计与收藏。</li>
+  <li>「我的」页：点头像旁的昵称可编辑；点「收藏」展开已收藏的具体条目；下方「千问为我定制 n/30」是模型为你想过的方案，可删除。</li>
 </ol>
 
 <h2>四、独立功能检测入口</h2>
@@ -112,6 +113,7 @@
   <tr><td>挑哪 3 个方案 + 每个方案的理由</td><td><strong>千问</strong>，输出 <code>picks[{id, reason}]</code></td></tr>
   <tr><td>共情话术 / 建议 / 勇气短句</td><td><strong>千问</strong>；不可用时从每种情绪 3 套本地话术里按种子选一条</td></tr>
   <tr><td>picks 合法性校验、不足补齐</td><td><strong>规则</strong>，id 白名单，非法 id 直接丢弃</td></tr>
+  <tr><td>现场定制放松条目</td><td><strong>千问</strong>，返回 <code>custom_items</code>；规则校验名称/价格/理由后入库，最多 30 条</td></tr>
   <tr><td>盲盒抽取</td><td><strong>规则</strong>，加权随机 + 日期种子，可复现</td></tr>
 </table>
 <p class="note" style="margin:3mm 0">模型编造方案 id、返回空 picks、或整个服务不可用时，链路都会退回规则排序并输出完整结果；
@@ -139,7 +141,9 @@ python agent.py --selfcheck</pre>
 <p class="note" style="margin:3mm 0"><code>--selfcheck</code> 会打印环境变量状态（Key 只显示长度）、推导出的端点，
 以及每个端点的 HTTP 状态与耗时；退出码 <code>0</code> 表示至少一个端点可用，
 <code>2</code> 表示缺少 <code>DASHSCOPE_API_KEY</code>，<code>1</code> 表示端点全部不可用。
-它不需要 <code>--prompt</code>，适合在检测环境里先确认连通性。</p>
+它不需要 <code>--prompt</code>，适合在检测环境里先确认连通性。
+输出的 <code>endpoints</code> 是"按优先级依次尝试"的全部候选，<strong>只要有第一个可用就够了</strong>；
+原生路径返回 <code>url error</code> 是 DashScope 对部分模型的正常行为，业务会自动走 OpenAI 兼容端点。</p>
 
 <table>
   <tr><th style="width:24%">项目</th><th>说明</th></tr>
@@ -151,7 +155,7 @@ python agent.py --selfcheck</pre>
   <tr><td>输出</td><td>stdout 单行 JSON（<code>ok / intent / emotion / prescription / candidates / blindbox / meta</code>）；<code>candidates[].reason</code> 是模型写的理由，<code>meta.picks_source</code> 标明候选由 <code>model</code> 还是 <code>rules</code> 产生；过程日志写 stderr 与 <code>$AGENT_LOG_DIR/agent.log</code>。</td></tr>
   <tr><td>退出码</td><td>0 成功；2 参数错误（缺 --prompt）；1 运行失败。</td></tr>
   <tr><td>容错</td><td>限流按 Retry-After / 指数退避重试；端点 404 自动切换；模型全部不可用时降级为本地规则引擎，仍返回完整业务结果并置 <code>degraded=true</code>。</td></tr>
-  <tr><td>时限</td><td>内部 25 分钟软预算，低于 30 分钟硬限制。</td></tr>
+  <tr><td>时限</td><td>内部 25 分钟软预算，低于 30 分钟硬限制。单次模型调用实测约 10–25 秒（含推理），入口对单次请求设 60 秒超时并在临期时停止重试。</td></tr>
 </table>
 
 <h3>检测样例（随包 <code>assets/samples.json</code>，可用 <code>python tools/selftest.py</code> 回归）</h3>
@@ -211,6 +215,8 @@ python agent.py --selfcheck</pre>
   <li><strong>不夸大疗效：</strong>方案页只描述体验与情绪价值，不做医疗承诺；重度档位明确建议专业支持。</li>
   <li><strong>模型不能乱推荐：</strong>千问只能从规则给定的候选 id 里选，服务端与客户端各校验一次；
   编造的 id、超预算的商品、池外的东西都不会出现在结果里。</li>
+  <li><strong>自定义有条目上限：</strong>模型现场生成的条目要过名称长度、价格区间（0–600 元）、
+  理由长度等校验，同名去重，最多保留 30 条，超出淘汰最旧的。</li>
   <li><strong>只调用 Chat Completions：</strong>没有使用 MCP、智能体应用、工作流、记忆体、知识库检索或 Embedding，
   也没有使用模型内置工具与文件上传，符合检测环境的能力范围。</li>
 </ul>

@@ -30,8 +30,12 @@ const SYSTEM_PROMPT = [
   '3) 每个方案给一句 30 字以内的具体理由。',
   '只输出 JSON：{"emotion_label":"情绪词","intensity":1-5,"empathy":"60-120字共情",',
   '"advice":"一句话建议","courage_line":"不超过20字",',
-  '"picks":[{"id":"候选id","reason":"30字以内理由"}],',
+  '"picks":[{"id":"候选id或custom:0","reason":"30字以内理由"}],',
+  '"custom_items":[{"name":"最多10字","price":39,"category":"分类",',
+  '"tags":["标签"],"heal_score":85,"why":"为什么适合此刻，40字以内"}],',
   '"bonus":"一个今晚可执行的小彩蛋，20字以内"}',
+  '如果候选清单里没有真正贴合的组合，你最多可以自己新建 2 条（custom_items），',
+  '并在 picks 里用 custom:0 / custom:1 引用；没有合适的就返回空数组。',
   'bonus 要具体、便宜、今晚就能做。',
   '如果给了"换一批序号"或"排除 id"，请尽量给出与上次不同的组合。',
   '不评判、不讲道理、不说"想开点"。只输出 JSON。'
@@ -105,16 +109,24 @@ async function callModel(payload) {
       '换一批序号：' + (payload.nonce || 0) }
   ];
 
-  const res = await fetch(endpoint(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    body: JSON.stringify({
-      model: ALLOWED_MODELS.has(MODEL) ? MODEL : 'qwen3.6-flash',
-      messages,
-      temperature: 0.6,
-      max_tokens: 600
-    })
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  let res;
+  try {
+    res = await fetch(endpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: ALLOWED_MODELS.has(MODEL) ? MODEL : 'qwen3.6-flash',
+        messages,
+        temperature: 0.6,
+        max_tokens: 600
+      })
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!res.ok) throw new Error('model http ' + res.status);
   const data = await res.json();
@@ -147,7 +159,18 @@ const server = http.createServer(async (req, res) => {
         advice: String(out.advice || '').slice(0, 120),
         courage_line: String(out.courage_line || '').slice(0, 40),
         bonus: String(out.bonus || '').slice(0, 40),
-        picks
+        picks,
+        custom_items: (Array.isArray(out.custom_items) ? out.custom_items : [])
+          .filter((c) => c && c.name && isFinite(Number(c.price)))
+          .slice(0, 2)
+          .map((c) => ({
+            name: String(c.name).slice(0, 20),
+            price: Number(c.price),
+            category: String(c.category || '千问定制').slice(0, 10),
+            tags: Array.isArray(c.tags) ? c.tags.slice(0, 3).map(String) : [],
+            heal_score: Number(c.heal_score) || 82,
+            why: String(c.why || '').slice(0, 60)
+          }))
       });
     } catch (err) {
       return send(res, 502, { ok: false, error: String(err.message || err) });

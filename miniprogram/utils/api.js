@@ -3,6 +3,7 @@
 var emotion = require('./emotion.js');
 var sel = require('./select.js');
 var store = require('./store.js');
+var custom = require('./custom.js');
 
 function copy() {
   // data.js 体积较大，延迟到首次使用时读取
@@ -39,10 +40,11 @@ function classify(prompt) {
 }
 
 // 校验模型给的 picks：id 必须在池内、去重、理由长度合理，不足用规则顺序补齐
-function resolvePicks(raw, pool, limit) {
+function resolvePicks(raw, pool, limit, extra) {
   limit = limit || 3;
   var byId = {};
   pool.forEach(function (c) { byId[c.id] = c; });
+  (extra || []).forEach(function (c, idx) { if (c) byId['custom:' + idx] = c; });
   var out = [];
   var seen = {};
 
@@ -59,10 +61,11 @@ function resolvePicks(raw, pool, limit) {
   });
 
   var source = out.length ? 'model' : 'rules';
-  for (var i = 0; i < pool.length && out.length < limit; i++) {
-    if (!seen[pool[i].id]) {
-      out.push(JSON.parse(JSON.stringify(pool[i])));
-      seen[pool[i].id] = true;
+  var fill = (extra || []).filter(Boolean).concat(pool);
+  for (var i = 0; i < fill.length && out.length < limit; i++) {
+    if (!seen[fill[i].id]) {
+      out.push(JSON.parse(JSON.stringify(fill[i])));
+      seen[fill[i].id] = true;
     }
   }
   return { candidates: out.slice(0, limit), source: source };
@@ -113,6 +116,17 @@ function analyzeLocal(prompt, opts) {
   // 种子：同一句话 + 同一个换批次序号 -> 同一组候选；换一批/换时间 -> 不同
   var seed = sel.hashSeed(prompt + '|' + (opts.nonce || 0) + '|' + budget);
   var pool = sel.select(emo.level, budget, prompt, 6, false, seed);
+
+  // 千问以前为"我"定制过的条目也参与候选：同档位优先，其次预算内其他档位
+  var mine = custom.load();
+  var ordered = mine.filter(function (it) { return it.tier === emo.level; })
+    .concat(mine.filter(function (it) { return it.tier !== emo.level; }));
+  ordered.forEach(function (item) {
+    if (typeof budget === 'number' && item.price > budget) return;
+    if (pool.some(function (p) { return p.id === item.id; })) return;
+    if (pool.length >= 9) return;
+    pool.push(custom.brief(item));
+  });
 
   // 「换一批」：先排除已经看过的方案，再从同档位补齐
   var exclude = opts.exclude || [];
@@ -186,11 +200,22 @@ function decide(result) {
         exclude: result.exclude || [],
         nonce: result.nonce || 0
       },
-      timeout: 12000,
+      timeout: 30000,   // 千问首包偶发 20s+，给足时间；超时则自动降级
       success: function (res) {
         var body = res.data || {};
         if (!body || !body.ok) return resolve(result);
-        var resolved = resolvePicks(body.picks, result.pool, 3);
+        var rawCustom = Array.isArray(body.custom_items) ? body.custom_items : [];
+        custom.addMany(rawCustom);
+        // 按模型给出的顺序对齐：已存在的同名条目也要能被 custom:N 引用
+        var saved = {};
+        custom.load().forEach(function (it) { saved[it.name] = it; });
+        var aligned = rawCustom.map(function (raw) {
+          var name = String((raw && raw.name) || '').replace(/\s+/g, '').slice(0, 20);
+          return saved[name] ? custom.brief(saved[name]) : null;
+        });
+        var resolved = resolvePicks(body.picks, result.pool, 3, aligned);
+        result.customItems = aligned.filter(Boolean);
+        result.customLibrarySize = custom.load().length;
         if (body.empathy) result.prescription.empathy = body.empathy;
         if (body.advice) result.prescription.advice = body.advice;
         if (body.courage_line) result.prescription.courageLine = body.courage_line;

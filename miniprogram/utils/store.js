@@ -40,6 +40,12 @@ function addHistory(record) {
 
 function favorites() { return read('favorites', []); }
 
+function removeFavorite(itemId) {
+  var list = favorites().filter(function (f) { return f.id !== itemId; });
+  write('favorites', list);
+  return list;
+}
+
 function toggleFavorite(item) {
   var list = favorites();
   var idx = -1;
@@ -61,4 +67,5 @@ function stats() {
 
 module.exports = { read: read, write: write, history: history, addHistory: addHistory,
                    favorites: favorites, toggleFavorite: toggleFavorite, stats: stats,
-                   drawCount: drawCount, bumpDraw: bumpDraw, recentDrawnIds: recentDrawnIds };
+                   drawCount: drawCount, bumpDraw: bumpDraw, recentDrawnIds: recentDrawnIds,
+                   removeFavorite: removeFavorite };

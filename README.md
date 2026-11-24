@@ -67,9 +67,16 @@ python agent.py --selfcheck
 
 代码里不读 .env、不读配置文件，只从进程环境变量取——这是赛题的硬性要求。
 
-端点推导规则：`OPENAI_BASE_URL`（以 `/v1` 结尾）拼 `/chat/completions`；
-`DASHSCOPE_BASE_URL`（以 `/api/v1` 结尾）拼 `/services/aigc/text-generation/generation`，
-再兜底试 `/chat/completions`。测试见 `python tools/test_endpoints.py`。
+端点推导规则（按优先级，去重后逐个尝试）：
+
+1. `OPENAI_BASE_URL + /chat/completions`（OpenAI 兼容，最常用）
+2. `OPENAI_BASE_URL 的 origin + /api/v1/services/aigc/text-generation/generation`（同主机原生）
+3. `DASHSCOPE_BASE_URL 的 origin + /compatible-mode/v1/chat/completions`（官方兼容地址）
+4. `DASHSCOPE_BASE_URL + /services/aigc/text-generation/generation`（原生）
+5. `DASHSCOPE_BASE_URL + /chat/completions`（网关兜底）
+
+400/404/405/415/422 视为端点形态不匹配自动换下一个；401/403 直接报鉴权错误。
+测试见 `python tools/test_endpoints.py`。
 
 ## 开发与自测
 

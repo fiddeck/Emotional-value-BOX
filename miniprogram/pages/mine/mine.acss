@@ -1,22 +1,56 @@
 .mine { padding-bottom: 80rpx; }
 
-.profile { display: flex; align-items: center; padding: 24rpx 8rpx 36rpx; }
+.profile { display: flex; align-items: center; padding: 24rpx 8rpx 20rpx; }
+.avatar-wrap { width: 112rpx; height: 112rpx; border-radius: 50%; overflow: hidden; flex: none; }
 .avatar {
-  width: 108rpx; height: 108rpx; border-radius: 50%; line-height: 108rpx; text-align: center;
-  background: linear-gradient(135deg, #6C5CE7, #A29BFE); color: #FFFFFF; font-size: 44rpx; font-weight: 600;
+  width: 112rpx; height: 112rpx; line-height: 112rpx; text-align: center;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE); color: #FFFFFF;
+  font-size: 52rpx; font-weight: 500;
 }
-.profile-main { margin-left: 24rpx; }
-.nickname { font-size: 34rpx; font-weight: 600; color: #241B4B; }
-.slogan { margin-top: 8rpx; font-size: 23rpx; color: #8A85A6; }
+.avatar-img { width: 112rpx; height: 112rpx; }
+
+.profile-main { margin-left: 24rpx; flex: 1; }
+.name-row { display: flex; align-items: baseline; }
+.nickname { font-size: 36rpx; font-weight: 600; color: #241B4B; max-width: 320rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.edit-dot { margin-left: 16rpx; font-size: 22rpx; color: #6C5CE7; }
+.name-edit { display: flex; align-items: center; }
+.name-input {
+  flex: 1; height: 64rpx; background: #FFFFFF; border-radius: 16rpx;
+  padding: 0 18rpx; font-size: 28rpx; color: #241B4B; margin-right: 12rpx;
+}
+.name-btn { font-size: 24rpx; color: #6C5CE7; padding: 10rpx 14rpx; }
+.name-btn--ghost { color: #8A85A6; }
+.slogan { margin-top: 10rpx; font-size: 23rpx; color: #8A85A6; }
+
+.sync-row { font-size: 24rpx; color: #6C5CE7; padding: 4rpx 8rpx 20rpx; }
 
 .stats { display: flex; background: #FFFFFF; border-radius: 30rpx; padding: 30rpx 0; }
 .stat { flex: 1; text-align: center; }
+.stat--click { position: relative; }
+.stat--click:active { opacity: 0.6; }
 .stat-num { font-size: 40rpx; font-weight: 700; color: #6C5CE7; }
 .stat-label { margin-top: 6rpx; font-size: 22rpx; color: #8A85A6; }
 
 .block-title { margin: 40rpx 8rpx 16rpx; font-size: 26rpx; color: #8A85A6; }
+.empty { font-size: 25rpx; color: #B6B1CC; padding: 8rpx; line-height: 1.6; }
 
-.empty { font-size: 25rpx; color: #B6B1CC; padding: 20rpx 8rpx; }
+.fav-panel { margin-top: 16rpx; animation: fadein 0.18s ease-out; }
+@keyframes fadein { from { opacity: 0; transform: translateY(-6rpx); } to { opacity: 1; transform: none; } }
+
+.custom-item { display: flex; align-items: center; background: #FFFDF8; border: 2rpx solid #FFEBD2; border-radius: 24rpx; margin-bottom: 14rpx; padding: 22rpx 24rpx; }
+.custom-main { display: flex; align-items: flex-start; flex: 1; }
+.custom-emoji { font-size: 38rpx; margin-right: 18rpx; }
+.custom-text { flex: 1; }
+.custom-name { font-size: 28rpx; color: #241B4B; }
+.custom-meta { margin-top: 6rpx; font-size: 22rpx; color: #A08258; line-height: 1.5; }
+
+.fav-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 24rpx; margin-bottom: 14rpx; padding: 22rpx 24rpx; }
+.fav-main { display: flex; align-items: center; flex: 1; }
+.fav-emoji { font-size: 40rpx; margin-right: 20rpx; }
+.fav-text { flex: 1; }
+.fav-name { font-size: 28rpx; color: #241B4B; }
+.fav-price { margin-top: 4rpx; font-size: 22rpx; color: #FF7A59; }
+.fav-remove { font-size: 22rpx; color: #B6B1CC; padding: 10rpx 4rpx 10rpx 20rpx; }
 
 .record { display: flex; align-items: center; background: #FFFFFF; border-radius: 24rpx; padding: 24rpx 26rpx; margin-bottom: 14rpx; }
 .record-emoji { font-size: 40rpx; margin-right: 20rpx; }

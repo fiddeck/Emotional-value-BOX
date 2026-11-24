@@ -20,14 +20,12 @@
 
   <view class="btn" onTap="onStart">接住我的情绪</view>
 
-  <view a:if="{{lastRecord}}" class="last" onTap="goMine">
-    <text class="last-label">上一次</text>
-    <text class="last-name">{{lastRecord.emoji}} {{lastRecord.name}}</text>
-    <text class="last-arrow">›</text>
-  </view>
-  <view a:else class="last" onTap="goMine">
-    <text class="last-label">我的盲盒</text>
-    <text class="last-name">还没有记录，去抽第一个</text>
+  <view class="last" onTap="goMine">
+    <view class="last-avatar">{{avatarText}}</view>
+    <view class="last-main">
+      <view class="last-name">{{lastRecord ? lastRecord.emoji + ' ' + lastRecord.name : '还没有记录，去抽第一个'}}</view>
+      <view class="last-label">我的盲盒 · {{nickname}}</view>
+    </view>
     <text class="last-arrow">›</text>
   </view>
 </view>

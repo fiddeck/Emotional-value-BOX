@@ -1,11 +1,25 @@
 <view class="page mine">
   <view class="profile">
-    <view class="avatar">屿</view>
+    <view class="avatar-wrap">
+      <image a:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+      <view a:else class="avatar">{{avatarText}}</view>
+    </view>
+
     <view class="profile-main">
-      <view class="nickname">我的朋友</view>
+      <view a:if="{{!editingName}}" class="name-row" onTap="editName">
+        <text class="nickname">{{nickname}}</text>
+        <text class="edit-dot">编辑</text>
+      </view>
+      <view a:else class="name-edit">
+        <input class="name-input" value="{{nameDraft}}" maxlength="12" focus="{{editingName}}" onInput="onNameInput" confirm-type="done" onConfirm="saveName" />
+        <text class="name-btn" onTap="saveName">保存</text>
+        <text class="name-btn name-btn--ghost" onTap="cancelName">取消</text>
+      </view>
       <view class="slogan">你已经好好撑过了 {{stats.total}} 个夜晚</view>
     </view>
   </view>
+
+  <view class="sync-row" onTap="syncAlipay">使用支付宝昵称与头像 ›</view>
 
   <view class="stats">
     <view class="stat">
@@ -16,10 +30,37 @@
       <view class="stat-num">{{stats.saved}}</view>
       <view class="stat-label">为情绪花的钱</view>
     </view>
-    <view class="stat">
+    <view class="stat stat--click" onTap="toggleFav">
       <view class="stat-num">{{favorites.length}}</view>
-      <view class="stat-label">收藏</view>
+      <view class="stat-label">收藏 {{favExpanded ? '▴' : '▾'}}</view>
     </view>
+  </view>
+
+  <view a:if="{{favExpanded}}" class="fav-panel">
+    <view a:if="{{favorites.length === 0}}" class="empty">还没有收藏。看到喜欢的方案，在详情页点「收藏」就会出现在这里。</view>
+    <view a:for="{{favorites}}" a:key="id" class="fav-item">
+      <view class="fav-main" onTap="goDetail" data-id="{{item.id}}">
+        <text class="fav-emoji">{{item.emoji}}</text>
+        <view class="fav-text">
+          <view class="fav-name">{{item.name}}</view>
+          <view class="fav-price">¥{{item.price}}</view>
+        </view>
+      </view>
+      <view class="fav-remove" onTap="removeFav" data-id="{{item.id}}">移除</view>
+    </view>
+  </view>
+
+  <view class="block-title">千问为我定制 · {{customItems.length}}/30</view>
+  <view a:if="{{customItems.length === 0}}" class="empty">当预设方案都不合适时，千问会为你想一条新的，自动存在这里（最多 30 条）。</view>
+  <view a:for="{{customItems}}" a:key="id" class="custom-item">
+    <view class="custom-main" onTap="goDetail" data-id="{{item.id}}">
+      <text class="custom-emoji">{{item.emoji}}</text>
+      <view class="custom-text">
+        <view class="custom-name">{{item.name}}</view>
+        <view class="custom-meta">{{item.why}}</view>
+      </view>
+    </view>
+    <view class="fav-remove" onTap="removeCustom" data-id="{{item.id}}">删除</view>
   </view>
 
   <view class="block-title">情绪记录</view>
@@ -35,8 +76,8 @@
 
   <view class="block-title">模型后端</view>
   <view class="card backend">
-    <view a:if="{{!editing}}">
-      <view class="backend-state">{{backendUrl ? backendUrl : '未配置 · 当前为离线规则模式（已配置则由千问挑选方案）'}}</view>
+    <view a:if="{{!editingBackend}}">
+      <view class="backend-state">{{backendUrl ? backendUrl : '未配置 · 当前为离线规则模式'}}</view>
       <view class="backend-toggle" onTap="toggleEdit">修改</view>
     </view>
     <view a:else>
@@ -50,7 +91,7 @@
 
   <view class="card about">
     <view class="about-title">关于心屿盲盒</view>
-    <view class="about-text">用一次很小的消费，把情绪从「我」身上挪到「这件事」上。规则先按情绪等级与预算筛出候选，千问再从里面挑 3 个并说明理由。</view>
+    <view class="about-text">规则先按情绪等级与预算筛出候选，千问再从里面挑 3 个并说明理由；都不合适时，它会为你想一条新的。</view>
     <view class="about-text">版本 1.0.0 · 演示环境不产生真实交易</view>
   </view>
 

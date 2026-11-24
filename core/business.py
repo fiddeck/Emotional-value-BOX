@@ -18,7 +18,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from . import blindbox, catalog, emotion, llm
+from . import blindbox, catalog, custom_store, emotion, llm
 
 LOG = logging.getLogger("agent.business")
 
@@ -41,13 +41,18 @@ SYSTEM_PROMPT = """你是「心屿盲盒」的决策智能体，服务对象是�
 只输出一个 JSON 对象，不要 Markdown 代码块，不要解释：
 {"emotion_label":"两个字的中文情绪词","intensity":1到5的整数,
  "empathy":"共情回应 60-120 字","advice":"一句话建议","courage_line":"不超过 20 字",
- "picks":[{"id":"候选 id","reason":"30 字以内理由"}],
+ "picks":[{"id":"候选 id 或 custom:0","reason":"30 字以内理由"}],
+ "custom_items":[{"name":"最多 10 字","price":39,"category":"分类","tags":["标签"],
+                  "heal_score":85,"why":"为什么适合此刻，40 字以内"}],
  "bonus":"一个今晚可执行的小彩蛋，20 字以内"}
 
 硬性要求：
 - 不评判、不否定、不讲大道理、不催人努力，不说"想开点""这没什么"；
 - 预算已经体现在候选清单里，不要再推荐清单外的更贵方案；
 - 如果用户表达了自伤或结束生命的念头，picks 返回空数组，empathy 写成温暖的挽留并建议联系专业支持；
+- 如果候选清单里没有真正贴合的组合，你最多可以自己新建 2 条（custom_items），
+  并在 picks 里用 "custom:0"、"custom:1" 引用它们；新建条目要具体、可执行、价格合理（0–600 元）；
+- 没有合适的就不要硬造，custom_items 可以是空数组；
 - bonus 要具体、便宜、今晚就能做（例：给三年没联系的朋友发一句「突然想起你」）；
 - 如果给了 "nonce"，说明用户在换一批，请尽量给出与上次不同的组合；
 - 只输出 JSON。"""
@@ -222,6 +227,19 @@ def build_pool(emo: emotion.Emotion, prompt: str, seed: Optional[int] = None,
     picked = catalog.select(emo.level, budget=budget,
                             keywords=_keywords(prompt), limit=limit, pad=False, seed=seed)
     pool = [catalog.brief(it) for it in picked]
+
+    # 千问以前生成过的自定义条目也参与候选：同档位优先，其次预算内的其他档位
+    customs = custom_store.load()
+    ordered = ([c for c in customs if c.get("tier") == emo.level]
+               + [c for c in customs if c.get("tier") != emo.level])
+    for item in ordered:
+        if len(pool) >= limit + 3:
+            break
+        if budget is not None and float(item.get("price", 0)) > budget:
+            continue
+        if all(p["id"] != item["id"] for p in pool):
+            pool.append(custom_store.brief(item))
+
     if len(pool) < MARKET_SIZE:      # 该档位方案太少时用零元方案补位
         for it in catalog.items():
             if len(pool) >= MARKET_SIZE:
@@ -232,6 +250,7 @@ def build_pool(emo: emotion.Emotion, prompt: str, seed: Optional[int] = None,
 
 
 def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
+                        extra: Sequence[Dict[str, Any]] = (),
                         limit: int = MARKET_SIZE) -> Tuple[List[Dict[str, Any]], str]:
     """校验模型给的 picks：id 必须在池内、去重、理由长度合理，不足则用规则顺序补齐。
 
@@ -239,6 +258,9 @@ def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
     业务仍然输出 3 个合法方案，并把来源标记为 rules。
     """
     by_id = {c["id"]: c for c in pool}
+    for idx, item in enumerate(extra):
+        if item:
+            by_id[f"custom:{idx}"] = item
     out: List[Dict[str, Any]] = []
     seen: set[str] = set()
 
@@ -262,7 +284,7 @@ def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
                 break
 
     source = "model" if out else "rules"
-    for candidate in pool:            # 不足时按规则排序补齐
+    for candidate in [c for c in extra if c] + list(pool):   # 不足时先补自定义条目
         if len(out) >= limit:
             break
         if candidate["id"] not in seen:
@@ -424,7 +446,23 @@ def handle(prompt: str, *, deadline: Optional[float] = None,
         if label and emo.label == "平静":
             emo.label = label
 
-    candidates, picks_source = _resolve_candidates(data.get("picks"), pool)
+    # 千问现场定制的条目：校验后入库（上限 30），并加入本次候选
+    raw_custom = (data.get("custom_items") or []) if data else []
+    added = custom_store.add_many(raw_custom)
+    # 按模型给出的顺序对齐（已存在的条目也要能被 custom:N 引用）
+    known = {it["name"]: it for it in custom_store.load()}
+    aligned: List[Optional[Dict[str, Any]]] = []
+    for raw in raw_custom if isinstance(raw_custom, list) else []:
+        name = re.sub(r"\s+", "", str((raw or {}).get("name") or ""))[:20] if isinstance(raw, dict) else ""
+        item = known.get(name)
+        aligned.append(custom_store.brief(item) if item else None)
+    custom_briefs = [c for c in aligned if c]
+    if added:
+        pool = list(pool) + [custom_store.brief(x) for x in added]
+        LOG.info("custom items added: %s", [c["name"] for c in added])
+
+    candidates, picks_source = _resolve_candidates(data.get("picks"), pool,
+                                                   extra=aligned)
     if picks_source == "model":
         LOG.info("model picks=%s", [c["id"] for c in candidates])
     else:
@@ -449,6 +487,7 @@ def handle(prompt: str, *, deadline: Optional[float] = None,
     meta["elapsed_ms"] = int((time.monotonic() - started) * 1000)
     meta["rules_only"] = not meta["model_used"]
     meta["picks_source"] = picks_source
+    meta["custom_library_size"] = len(custom_store.load())
 
     result: Dict[str, Any] = {
         "ok": True,
@@ -462,6 +501,7 @@ def handle(prompt: str, *, deadline: Optional[float] = None,
             "ritual": RITUALS.get(emo.level, RITUALS["mild"]),
         },
         "candidates": candidates,
+        "custom_items": custom_briefs,
         "blindbox": blindbox_out,
         "summary": _summary(emo, picked, picks_source),
         "next_actions": ["点开盲盒查看详情", "去下单（小程序内）", "换一个方案"],

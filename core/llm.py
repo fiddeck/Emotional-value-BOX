@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 LOG = logging.getLogger("agent.llm")
 
@@ -63,13 +64,20 @@ def endpoint_candidates() -> List[Tuple[str, str]]:
     openai_base = _env("OPENAI_BASE_URL")
     if openai_base:
         out.append((f"{openai_base}/chat/completions", "openai"))
-        if openai_base.endswith("/v1"):
-            host = openai_base[: -len("/v1")]
-            out.append((f"{host}/api/v1/services/aigc/text-generation/generation",
+        # 同主机的 DashScope 原生地址：只看 origin，不能把 /compatible-mode 带进去
+        parts = urlsplit(openai_base)
+        if parts.scheme and parts.netloc:
+            root = f"{parts.scheme}://{parts.netloc}"
+            out.append((f"{root}/api/v1/services/aigc/text-generation/generation",
                         "dashscope"))
 
     dash_base = _env("DASHSCOPE_BASE_URL")
     if dash_base:
+        # 官方 DashScope 的 OpenAI 兼容地址在 /compatible-mode/v1，与 /api/v1 同主机不同前缀
+        parts = urlsplit(dash_base)
+        if parts.scheme and parts.netloc:
+            root = f"{parts.scheme}://{parts.netloc}"
+            out.append((f"{root}/compatible-mode/v1/chat/completions", "openai"))
         out.append((f"{dash_base}/services/aigc/text-generation/generation", "dashscope"))
         out.append((f"{dash_base}/chat/completions", "openai"))
 
@@ -256,7 +264,7 @@ def env_status() -> Dict[str, Any]:
     return {"values": status, "warnings": warnings}
 
 
-def probe(timeout: float = 20.0) -> Dict[str, Any]:
+def probe(timeout: float = 30.0) -> Dict[str, Any]:
     """自检：报告环境变量、推导出的端点，并逐个探测可用性（不泄露 Key）。"""
     env = env_status()
     endpoints = endpoint_candidates()
@@ -289,7 +297,7 @@ def probe(timeout: float = 20.0) -> Dict[str, Any]:
         item: Dict[str, Any] = {"endpoint": url, "style": style}
         try:
             text = _post_once(url, style, DEFAULT_MODEL,
-                              [{"role": "user", "content": "ping"}],
+                              [{"role": "user", "content": "只回复 OK 两个字母"}],
                               0.0, 16, timeout, key)
             item.update(ok=True, ms=int((time.monotonic() - started) * 1000),
                         reply=text[:40])
@@ -297,10 +305,21 @@ def probe(timeout: float = 20.0) -> Dict[str, Any]:
             raw = exc.read().decode("utf-8", "replace")[:160]
             item.update(ok=False, status=exc.code,
                         ms=int((time.monotonic() - started) * 1000), error=raw)
+            # 原生路径对部分模型不开放（DashScope 会返回 url error），属正常现象
+            if style == "dashscope" and exc.code in (400, 404):
+                item["note"] = "该模型在原生路径不可用，属正常；主链路走 OpenAI 兼容端点"
         except Exception as exc:      # noqa: BLE001 - 自检需要报告任何失败
             item.update(ok=False, ms=int((time.monotonic() - started) * 1000),
                         error=f"{type(exc).__name__}: {exc}")
         report["endpoints"].append(item)
 
     report["ok"] = any(item.get("ok") for item in report["endpoints"])
+    if report["ok"]:
+        failed = [i for i in report["endpoints"] if not i.get("ok")]
+        if failed:
+            report["hint"] = ("首个可用端点已足够；其余为兜底路径，失败不影响业务。"
+                              "若主端点也失败，请把完整输出发给开发者。")
+    else:
+        report["hint"] = ("所有端点均不可用。请检查 Key 是否有效、BASE_URL 是否正确、"
+                          "网络是否允许访问模型服务。")
     return report

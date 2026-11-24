@@ -27,6 +27,7 @@ CONTENT = {
 }
 
 PICKS_MODE = os.environ.get("MOCK_PICKS", "model")   # model | bad | empty
+CUSTOM_MODE = os.environ.get("MOCK_CUSTOM", "0") == "1"   # 1 = 模型现场定制一条
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -76,6 +77,18 @@ class Handler(BaseHTTPRequestHandler):
                      if 0 <= i < len(ids)]
             payload["picks"] = [{"id": pid, "reason": "模拟模型理由：" + str(k + 1)}
                                 for k, pid in enumerate(dict.fromkeys(order))]
+
+        if CUSTOM_MODE:
+            payload["custom_items"] = [{
+                "name": "便利店热可可",
+                "price": 15,
+                "category": "口腹小确幸",
+                "tags": ["热", "甜"],
+                "heal_score": 80,
+                "why": "今晚需要一点热的东西握在手里。",
+            }]
+            payload["picks"] = ([{"id": "custom:0", "reason": "模型替你定制的一条"}]
+                                + payload.get("picks", [])[:2])
 
         if MODE == "down" or (MODE == "flaky" and n <= 2):
             code = 503 if MODE == "down" else 429

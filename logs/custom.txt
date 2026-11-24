@@ -1,0 +1,13 @@
+﻿PASS 合法条目通过
+PASS 空名称被拒
+PASS 超价被拒
+PASS 非对象被拒
+PASS 自定义条目进入候选: 便利店热可可, 密室逃脱拼场, 去看一次日出（0 元）
+PASS picks 来源为 model
+PASS 第一次运行写入了本地文件
+PASS 落盘内容正确
+PASS 同名条目不会重复入库（仍为 1 条）
+PASS 库大小上报为 1
+PASS 超过 30 条时截断到 30
+
+0 failed

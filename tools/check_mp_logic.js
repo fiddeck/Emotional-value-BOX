@@ -23,6 +23,7 @@ global.my = {
 global.getApp = () => app;
 
 const api = require(path.join(ROOT, 'miniprogram/utils/api.js'));
+const custom = require(path.join(ROOT, 'miniprogram/utils/custom.js'));
 const samples = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/samples.json'), 'utf8')).samples;
 const catalogIds = new Set(
   JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/catalog.json'), 'utf8')).items.map((i) => i.id)
@@ -100,6 +101,28 @@ const ok = (cond, label) => {
   ok(r3.candidates.length === 3, '后端失败后候选异常');
   ok(r3.modelUsed === false, '后端失败不应标记 modelUsed');
   console.log('PASS 后端失败降级 order=' + r3.candidates.map((c) => c.id).join(','));
+
+  // ---------- 5. 千问自定义条目 ----------
+  console.log('\n== 自定义条目 ==');
+  requestHandler = (opt) => opt.success({ data: { ok: true, empathy: '定制共情',
+    picks: [{ id: 'custom:0', reason: '模型为你想的一条' }],
+    custom_items: [{ name: '深夜便利店热可可', price: 15, category: '口腹小确幸',
+                     tags: ['热', '甜'], heal_score: 80, why: '今晚需要一点热的东西握在手里。' }] } });
+  const r4 = await api.analyze('今天下雨，有点冷', { nonce: 101 });
+  ok(r4.candidates.length === 3, '定制后候选数=' + r4.candidates.length);
+  ok(r4.candidates[0].id.indexOf('custom-') === 0, '自定义条目排在第一位: ' + r4.candidates[0].id);
+  ok(r4.candidates[0].name === '深夜便利店热可可', '自定义条目名称正确');
+  ok(custom.load().length === 1, '自定义条目已存本地，数量=' + custom.load().length);
+
+  const r5 = await api.analyze('今天下雨，有点冷', { nonce: 102 });
+  ok(custom.load().length === 1, '同名条目不重复入库，数量=' + custom.load().length);
+  ok(r5.candidates.some((c) => c.id.indexOf('custom-') === 0), '二次分析仍能命中自定义条目');
+
+  // 超上限截断
+  const many = [];
+  for (let i = 0; i < 40; i++) many.push({ name: '条目' + i, price: 10 + i, why: 't' });
+  custom.addMany(many);
+  ok(custom.load().length === 30, '超过 30 条时截断到 30，实际=' + custom.load().length);
 
   console.log(failed === 0 ? '\nALL PASS' : '\n' + failed + ' 项失败');
   process.exit(failed === 0 ? 0 : 1);
