@@ -1,0 +1,58 @@
+<view class="page mine">
+  <view class="profile">
+    <view class="avatar">屿</view>
+    <view class="profile-main">
+      <view class="nickname">我的朋友</view>
+      <view class="slogan">你已经好好撑过了 {{stats.total}} 个夜晚</view>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view class="stat">
+      <view class="stat-num">{{stats.total}}</view>
+      <view class="stat-label">抽过的盲盒</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{stats.saved}}</view>
+      <view class="stat-label">为情绪花的钱</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{favorites.length}}</view>
+      <view class="stat-label">收藏</view>
+    </view>
+  </view>
+
+  <view class="block-title">情绪记录</view>
+  <view a:if="{{history.length === 0}}" class="empty">还没有记录。去首页说说今天发生了什么。</view>
+  <view a:for="{{history}}" a:key="at" class="record" onTap="goDetail" data-id="{{item.id}}">
+    <view class="record-emoji">{{item.emoji}}</view>
+    <view class="record-main">
+      <view class="record-name">{{item.name}}</view>
+      <view class="record-meta">{{item.levelName}} · {{item.label}}</view>
+    </view>
+    <view class="record-price">¥{{item.price}}</view>
+  </view>
+
+  <view class="block-title">模型后端</view>
+  <view class="card backend">
+    <view a:if="{{!editing}}">
+      <view class="backend-state">{{backendUrl ? backendUrl : '未配置 · 当前为离线规则模式（已配置则由千问挑选方案）'}}</view>
+      <view class="backend-toggle" onTap="toggleEdit">修改</view>
+    </view>
+    <view a:else>
+      <input class="backend-input" value="{{backendUrl}}" placeholder="https://your-backend.example.com" placeholder-class="ph" onInput="onUrlInput" />
+      <view class="backend-actions">
+        <view class="mini-btn" onTap="saveUrl">保存</view>
+        <view class="mini-btn mini-btn--ghost" onTap="toggleEdit">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card about">
+    <view class="about-title">关于心屿盲盒</view>
+    <view class="about-text">用一次很小的消费，把情绪从「我」身上挪到「这件事」上。规则先按情绪等级与预算筛出候选，千问再从里面挑 3 个并说明理由。</view>
+    <view class="about-text">版本 1.0.0 · 演示环境不产生真实交易</view>
+  </view>
+
+  <view class="danger" onTap="clearData">清空本地记录</view>
+</view>

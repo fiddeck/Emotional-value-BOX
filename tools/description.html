@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>心屿盲盒 · 作品说明</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #241B4B; background: #fff;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    font-size: 10.6pt; line-height: 1.75;
+  }
+  h1 { font-size: 30pt; margin: 0 0 4mm; letter-spacing: 1px; }
+  h2 { font-size: 14pt; margin: 9mm 0 3mm; padding-left: 9px; border-left: 4px solid #6C5CE7; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; color: #4B3A9E; }
+  p { margin: 0 0 3mm; }
+  .hero {
+    background: linear-gradient(135deg, #241B4B 0%, #4B3A9E 60%, #6C5CE7 100%);
+    color: #fff; border-radius: 10px; padding: 14mm 12mm; margin-bottom: 8mm;
+  }
+  .hero .kicker { font-size: 9pt; letter-spacing: 4px; opacity: .7; }
+  .hero .sub { font-size: 12pt; opacity: .92; margin-top: 2mm; }
+  .hero .meta { font-size: 9pt; opacity: .7; margin-top: 6mm; }
+  .grid { display: flex; gap: 4mm; margin: 4mm 0; }
+  .box { flex: 1; border: 1px solid #E5E1F5; border-radius: 8px; padding: 4mm; background: #FBFAFF; }
+  .box .n { font-size: 16pt; font-weight: 700; color: #6C5CE7; }
+  .box .t { font-size: 9.5pt; color: #5B5480; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.6pt; }
+  th, td { border: 1px solid #E5E1F5; padding: 2.2mm 2.6mm; text-align: left; vertical-align: top; }
+  th { background: #F4F2FF; color: #4B3A9E; font-weight: 600; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { background: #F7F5FF; border-radius: 6px; padding: 3mm 4mm; overflow: hidden; white-space: pre-wrap; }
+  .note { background: #FFF9F2; border-left: 3px solid #FF9F68; padding: 3mm 4mm; border-radius: 0 6px 6px 0; }
+  .two { display: flex; gap: 6mm; }
+  .two > div { flex: 1; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  .foot { margin-top: 10mm; padding-top: 4mm; border-top: 1px solid #E5E1F5; font-size: 8.6pt; color: #8A85A6; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kicker">支付宝小程序 · 千问 AI 平台</div>
+  <h1>心屿盲盒</h1>
+  <div class="sub">情绪价值消费盲盒 —— 先接住情绪，再给一个小惊喜</div>
+  <div class="meta">版本 1.0.0 · 提交形态：支付宝智能体小程序 + 独立功能检测入口（agent.py）</div>
+</div>
+
+<h2>一、应用场景</h2>
+<p>年轻人的情绪消费正在成为真实的日常：加班到十点想喝一杯甜的东西，被否定之后想进黑屋子看一场电影，
+长期内耗到失眠时会认真考虑一次心理咨询。他们不是不知道该做什么，而是<strong>需要有人先把情绪接住</strong>，
+再给一个足够小、足够确定、今晚就能执行的动作。</p>
+
+<h3>场景一 · 轻度郁闷：别讲道理，给我一点甜的</h3>
+<p>小周今天被临时改了三次需求，走出公司时只想叹气。她打开心屿盲盒，输入"烦死了，改了三次"。
+系统判定为轻度郁闷，共情一句"会烦是正常的，今天你被消耗得太多了"，然后给出三个 0～39 元的方案。
+她抽到"9.9 元生椰拿铁"，惊喜是杯壁上手写的一句随机夸奖。</p>
+
+<h3>场景二 · 中度低落：把注意力挪开两小时</h3>
+<p>小林和男朋友吵架三天没说话，心里堵得慌。系统识别为中度低落，先承认"期待落空的下坠感需要时间落地"，
+再给出电影票 / 陶艺课 / 一束花送到公司三个方案，并附上今晚的三步小仪式。她抽到一束花送到公司，
+同事问"谁送的"，她说"我送的"。</p>
+
+<h3>场景三 · 重度内耗：不是一杯奶茶能救的</h3>
+<p>阿哲连续加班一个月，某天在地铁上突然掉眼泪。系统识别到"崩溃/撑不住"这类重度信号，
+不再推荐 9.9 的小确幸，而是给出心理咨询、疗愈 SPA、正念团体课，并明确提示"这几天先不要求自己恢复正常"。</p>
+
+<div class="note"><strong>安全边界：</strong>当输入出现自伤、自杀等表达时，系统立刻切换到危机干预分支，
+<strong>不再给出任何消费推荐</strong>，改为展示 12356 等 24 小时心理援助热线与求助步骤。这一分支由本地规则保证，
+不依赖模型判断，也不会被模型改写。</div>
+
+<div class="page-break"></div>
+
+<h2>二、主要功能</h2>
+<table>
+  <tr><th style="width:26%">功能</th><th>说明</th></tr>
+  <tr><td>情绪倾诉</td><td>对话式输入，支持快捷情绪标签；本地词表先给出可复现的基线判断，千问再修正情绪标签与强度，并写出共情回应。</td></tr>
+  <tr><td>情绪分级</td><td>输出主情绪、效价、唤醒、1–5 级强度，并归入「轻度郁闷 / 中度低落 / 重度内耗 / 状态不错 / 危机」五档。</td></tr>
+  <tr><td>方案推荐</td><td>本地方案库共 59 个方案（轻度 19 / 中度 21 / 重度 12 / 状态好 7）。规则先按等级与预算筛出候选池，<strong>没有模型时在加权窗口内随机抽 3 个</strong>（不是永远取最高分那 3 个）；有模型时由千问从池里挑 3 个并给每个写一句 30 字以内的理由。支持"预算 50 元"这类自然语言约束。</td></tr>
+  <tr><td>盲盒抽取</td><td>在选中的 3 个方案里按疗愈指数加权随机；种子由"这句话 + 第几次抽"决定，所以<strong>每次「再抽一个」都会换结果</strong>，同时已抽到过的方案会被排除。检测环境给同一 prompt 与同一 <code>--redraw</code> 值时结果可复现。</td></tr>
+  <tr><td>今日彩蛋</td><td>每次抽盒配一个小任务（20 字以内，今晚可做）。有模型时由千问现写；<strong>没有模型时从 15 条本地彩蛋池里按次数轮换</strong>，所以同一盒也能开出不同的彩蛋。</td></tr>
+  <tr><td>情绪处方</td><td>共情话术 + 一句话建议 + 今晚可执行的三步小仪式。</td></tr>
+  <tr><td>我的盲盒</td><td>本地记录抽过的方案、消费金额统计、收藏；可切换模型后端地址。</td></tr>
+  <tr><td>危机干预</td><td>识别高风险表达，展示热线与求助步骤，可一键拨号。</td></tr>
+</table>
+
+<h2>三、使用方式</h2>
+<ol>
+  <li>用支付宝扫描体验版二维码（见 <code>link.md</code>），或在支付宝搜索小程序名称进入。</li>
+  <li>首页输入此刻的心情，或点一个情绪标签；选择今晚愿意花的钱（不花钱 / 50 以内 / 150 以内 / 都可以）。</li>
+  <li>进入对话页：规则先判定等级，千问模型读取你的原话与候选池，写出共情回应并挑出 3 个方案（这一步就是模型真正参与的地方）。</li>
+  <li>报告页查看情绪等级、共情话术、三步小仪式与 3 个候选方案——每个方案下面那句紫色理由，是模型针对你这句倾诉写的。</li>
+  <li>对方案不满意点「换一批 ↻」：排除当前 3 个并带上换批次序号——有模型时千问给出另一组方案与理由，没有模型时也会从同档位重新随机抽一组。</li>
+  <li>点「抽一个盲盒」揭晓惊喜方案与「今日彩蛋」，可去详情页查看为什么是它；再点「再抽一个」一定换一个（自动排除刚抽到的）。</li>
+  <li>「我的」页查看历史记录、消费统计与收藏。</li>
+</ol>
+
+<h2>四、独立功能检测入口</h2>
+<p><code>agent.zip</code> 根目录的 <code>agent.py</code> 是唯一检测主入口，复用与小程序同一套业务模块
+（<code>core/</code>：情绪引擎、方案库、盲盒抽取、模型客户端），不依赖小程序页面，也不依赖任何外部服务。</p>
+
+<h3>模型在检测链路里做什么</h3>
+<table>
+  <tr><th style="width:30%">环节</th><th>由谁完成</th></tr>
+  <tr><td>危机识别（自伤/自杀）</td><td><strong>规则</strong>，强制接管，不进模型、不推荐消费</td></tr>
+  <tr><td>情绪初判（词表命中、效价、强度）</td><td><strong>规则</strong>，可复现的基线</td></tr>
+  <tr><td>语义情绪修正（标签 / 强度）</td><td><strong>千问</strong>，与规则按 4:6 融合</td></tr>
+  <tr><td>候选池生成（等级 + 预算 + 关键词）</td><td><strong>规则</strong>，固定 6 个候选</td></tr>
+  <tr><td>挑哪 3 个方案 + 每个方案的理由</td><td><strong>千问</strong>，输出 <code>picks[{id, reason}]</code></td></tr>
+  <tr><td>共情话术 / 建议 / 勇气短句</td><td><strong>千问</strong>；不可用时从每种情绪 3 套本地话术里按种子选一条</td></tr>
+  <tr><td>picks 合法性校验、不足补齐</td><td><strong>规则</strong>，id 白名单，非法 id 直接丢弃</td></tr>
+  <tr><td>盲盒抽取</td><td><strong>规则</strong>，加权随机 + 日期种子，可复现</td></tr>
+</table>
+<p class="note" style="margin:3mm 0">模型编造方案 id、返回空 picks、或整个服务不可用时，链路都会退回规则排序并输出完整结果；
+输出的 <code>meta.picks_source</code> 会标为 <code>rules</code>，<code>meta.degraded</code> 标为 <code>true</code>。
+这条护栏有专门的回归测试：<code>python tools/test_picks_guardrail.py</code>。</p>
+
+<h3>检测命令</h3>
+<pre># 版本（必须与 agent.json 的 version 一致，退出码 0）
+python agent.py --version
+# 1.0.0
+
+# 业务处理：自然语言指令
+python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
+
+# 可选：指定白名单模型 / 缩进输出
+python agent.py --prompt "最近加班到崩溃" --model qwen3.7-plus --pretty
+
+# 可选：重抽（同一句话，不同 --redraw 抽到不同方案）
+python agent.py --prompt "今天被领导批评了" --redraw 3
+# 可选：排除已抽到的方案
+python agent.py --prompt "今天被领导批评了" --redraw 4 --exclude massage-88,clay-128</pre>
+
+<table>
+  <tr><th style="width:24%">项目</th><th>说明</th></tr>
+  <tr><td>运行时</td><td>Python 3.12，仅标准库（argparse / json / urllib / logging / pathlib / re / random / hashlib），无第三方依赖。</td></tr>
+  <tr><td>模型调用</td><td>读取 <code>DASHSCOPE_API_KEY</code>、<code>OPENAI_BASE_URL</code> / <code>DASHSCOPE_BASE_URL</code>，走 Chat Completions；模型限定在赛题白名单内。</td></tr>
+  <tr><td>输出</td><td>stdout 单行 JSON（<code>ok / intent / emotion / prescription / candidates / blindbox / meta</code>）；<code>candidates[].reason</code> 是模型写的理由，<code>meta.picks_source</code> 标明候选由 <code>model</code> 还是 <code>rules</code> 产生；过程日志写 stderr 与 <code>$AGENT_LOG_DIR/agent.log</code>。</td></tr>
+  <tr><td>退出码</td><td>0 成功；2 参数错误（缺 --prompt）；1 运行失败。</td></tr>
+  <tr><td>容错</td><td>限流按 Retry-After / 指数退避重试；端点 404 自动切换；模型全部不可用时降级为本地规则引擎，仍返回完整业务结果并置 <code>degraded=true</code>。</td></tr>
+  <tr><td>时限</td><td>内部 25 分钟软预算，低于 30 分钟硬限制。</td></tr>
+</table>
+
+<h3>检测样例（随包 <code>assets/samples.json</code>，可用 <code>python tools/selftest.py</code> 回归）</h3>
+<table>
+  <tr><th>输入</th><th>意图</th><th>期望等级</th></tr>
+  <tr><td>今天被领导当众批评了，觉得自己特别没用</td><td>vent</td><td>中度低落</td></tr>
+  <tr><td>最近加班到崩溃，每天回家只想躺着</td><td>vent</td><td>重度内耗</td></tr>
+  <tr><td>有点烦，楼下咖啡续个命就行，预算 20 元</td><td>vent</td><td>轻度郁闷（预算内选品）</td></tr>
+  <tr><td>帮我抽一个重度内耗的盲盒</td><td>draw</td><td>重度内耗</td></tr>
+  <tr><td>我想看看我的历史记录</td><td>query</td><td>—（演示数据）</td></tr>
+  <tr><td>活着真没意思，不想活了</td><td>crisis</td><td>危机状态（不推荐消费）</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>五、技术架构</h2>
+<div class="two">
+  <div>
+    <h3>小程序端（miniprogram/）</h3>
+    <ul>
+      <li>原生支付宝小程序：6 个页面（首页 / 对话 / 报告 / 盲盒 / 详情 / 我的）。</li>
+      <li><code>utils/emotion.js</code> 与检测入口共用同一份词表（<code>data.js</code> 由 Python 生成）。</li>
+      <li>业务判断全在本地完成，<strong>没有后端也能完整玩</strong>。</li>
+      <li>可选的 <code>backend/</code> 只做模型代理，小程序端不接触 API Key。</li>
+      <li><code>config.js</code> 的 <code>DEFAULT_BACKEND_URL</code> 填好后，用户打开即用千问，无需任何设置。</li>
+    </ul>
+  </div>
+  <div>
+    <h3>检测入口（core/）</h3>
+    <ul>
+      <li><code>emotion.py</code> 规则情绪引擎（含危机识别）。</li>
+      <li><code>catalog.py</code> 方案库筛选，<code>blindbox.py</code> 加权抽取。</li>
+      <li><code>llm.py</code> 模型客户端（重试 / 端点降级 / 白名单）。</li>
+      <li><code>business.py</code> 编排：规则生成候选池 → 千问挑 3 个 → 规则校验 → 盲盒 → 处方。</li>
+    </ul>
+  </div>
+</div>
+
+<h3>目录结构</h3>
+<pre>agent.zip
+├── agent.json            # {"runtime":"python","version":"1.0.0"}
+├── agent.py              # 唯一检测主入口（--prompt / --version）
+├── requirements.txt      # 依赖声明（纯标准库）
+├── core/                 # 业务内核：emotion / catalog / blindbox / llm / business
+├── assets/               # catalog.json 方案库、samples.json 测试素材
+└── miniprogram/          # 完整支付宝小程序工程
+    ├── app.js / app.json / app.acss / mini.project.json
+    ├── pages/            # index chat report box detail mine
+    ├── utils/            # emotion / select / api / store / data
+    └── backend/          # 可选模型代理（零依赖 Node）</pre>
+
+<h2>六、合规与边界</h2>
+<ul>
+  <li><strong>不产生真实交易：</strong>演示版本点击「去下单」只弹说明，不接入支付与订单链路，避免误下单。</li>
+  <li><strong>密钥不落端：</strong>小程序端不含任何 API Key，模型调用仅发生在 <code>backend/</code>（服务端）。</li>
+  <li><strong>危机优先：</strong>高风险表达不进入消费推荐流程，由本地规则强制切换。</li>
+  <li><strong>不夸大疗效：</strong>方案页只描述体验与情绪价值，不做医疗承诺；重度档位明确建议专业支持。</li>
+  <li><strong>模型不能乱推荐：</strong>千问只能从规则给定的候选 id 里选，服务端与客户端各校验一次；
+  编造的 id、超预算的商品、池外的东西都不会出现在结果里。</li>
+  <li><strong>只调用 Chat Completions：</strong>没有使用 MCP、智能体应用、工作流、记忆体、知识库检索或 Embedding，
+  也没有使用模型内置工具与文件上传，符合检测环境的能力范围。</li>
+</ul>
+
+<h2>七、版本</h2>
+<p>1.0.0 —— 首个完整版本：情绪引擎、方案库（20 个方案 / 4 档）、千问选品与个性化理由、盲盒抽取、情绪处方、危机干预、6 页小程序、独立检测入口。</p>
+
+<div class="foot">
+心屿盲盒 · 情绪价值消费盲盒 · 支付宝小程序 + 千问 AI 平台模型<br/>
+文档生成：HTML → PDF（Chromium 打印），源码见 <code>tools/description.html</code>。
+</div>
+
+</body>
+</html>

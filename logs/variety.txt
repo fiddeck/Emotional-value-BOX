@@ -1,0 +1,15 @@
+﻿候选池  : sauna-58, climbing-88, bar-55
+连续抽 6 次:
+  1. climbing-88 / 在备忘录里写一句只给自己
+  2. sauna-58 / 把桌面收拾干净，只留三样
+  3. bar-55 / 对着镜子说一句“今天辛苦
+  4. climbing-88 / 把一件拖了很久的小事做完
+  5. sauna-58 / 听一首高中时循环过的歌，
+  6. bar-55 / 把今天穿的衣服换成最舒服
+不同结果数: 3
+连续换 4 批:
+  1. nightride-30,bar-55,massage-88
+  2. hotpot-46,headspa-68,bar-55
+  3. boardgame-60,escape-78,aquarium-90
+  4. escape-78,archery-68,garden-20
+不同批次: 4

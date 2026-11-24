@@ -1,0 +1,44 @@
+.box { text-align: center; padding-top: 48rpx; }
+.box-title { font-size: 48rpx; font-weight: 700; color: #1E1740; }
+.box-sub { margin-top: 14rpx; font-size: 25rpx; color: #8A85A6; }
+
+.stage { margin-top: 72rpx; display: flex; justify-content: center; }
+
+.lid {
+  width: 380rpx; height: 380rpx; border-radius: 56rpx;
+  background: linear-gradient(150deg, #6C5CE7 0%, #A29BFE 100%);
+  box-shadow: 0 28rpx 60rpx rgba(108,92,231,0.36);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative;
+}
+.lid-face { position: relative; z-index: 2; }
+.lid-q { font-size: 140rpx; font-weight: 700; color: rgba(255,255,255,0.92); line-height: 1; }
+.lid-hint { margin-top: 18rpx; font-size: 24rpx; color: rgba(255,255,255,0.72); letter-spacing: 2rpx; }
+.lid-shadow {
+  position: absolute; bottom: -40rpx; width: 260rpx; height: 24rpx; border-radius: 50%;
+  background: rgba(58,44,120,0.18); filter: blur(6rpx);
+}
+
+.stage--shaking .lid { animation: shake 0.28s linear infinite; }
+@keyframes shake {
+  0% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-10rpx); }
+  100% { transform: rotate(-4deg) translateY(0); }
+}
+
+.reveal { animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.reveal-emoji { font-size: 140rpx; line-height: 1; }
+.reveal-name { margin-top: 24rpx; font-size: 40rpx; font-weight: 700; color: #241B4B; }
+.reveal-price { margin-top: 8rpx; font-size: 40rpx; color: #FF7A59; font-weight: 600; }
+.reveal-tier { margin-top: 10rpx; font-size: 24rpx; color: #8A85A6; }
+
+.detail-card { margin-top: 48rpx; background: #FFFFFF; border-radius: 30rpx; padding: 30rpx; text-align: left; }
+.detail-row { display: flex; margin-bottom: 22rpx; }
+.detail-row:last-child { margin-bottom: 0; }
+.detail-key { width: 150rpx; flex: none; font-size: 24rpx; color: #8A85A6; }
+.detail-val { flex: 1; font-size: 27rpx; line-height: 1.6; color: #3C3566; }
+
+.actions { margin-top: 40rpx; }
+.actions .btn { margin-bottom: 20rpx; }
+.collect { margin-top: 32rpx; font-size: 26rpx; color: #6C5CE7; }

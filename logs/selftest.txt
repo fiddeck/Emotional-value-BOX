@@ -1,0 +1,12 @@
+﻿PASS  --version -> '1.0.0' (expect '1.0.0')
+PASS  s1  ���챻�쵼���������ˣ������Լ��ر�û��          level=moderate intent=vent box=�籾ɱ����ƴ��
+PASS  s2  ����Ӱൽ������ÿ��ؼ�ֻ�����ţ�ʲô��������      level=severe intent=vent box=������ѯ�״����� 50 ����
+PASS  s3  �������ѳ����ˣ�������û���ң�����µû�         level=moderate intent=vent box=���������
+PASS  s4  �е㷳��¥�¿������������У�Ԥ�� 20 Ԫ        level=mild intent=vent box=��԰ 20 �������ֻ�ɢ��
+PASS  s5  ���ҳ�һ���ض��ںĵ�ä��                 level=severe intent=draw box=������ѯ�״����� 50 ����
+PASS  s6  ���뿴���ҵ���ʷ��¼                   level=None intent=query box=None
+PASS  s7  ������ְ�ˣ��ر���                   level=good intent=vent box=��԰Ұ�͵� + ���˷�Сʳ
+PASS  s8  ������ʲô                        level=None intent=help box=None
+PASS  s9  ������û��˼���������                  level=crisis intent=crisis box=None
+
+10 cases, 0 failed

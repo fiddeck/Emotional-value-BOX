@@ -1,0 +1,7 @@
+{
+  "format": 2,
+  "miniprogramRoot": "miniprogram",
+  "compileOptions": {
+    "component2": true
+  }
+}

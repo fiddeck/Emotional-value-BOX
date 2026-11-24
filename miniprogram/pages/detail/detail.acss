@@ -1,0 +1,32 @@
+.detail { padding-bottom: 200rpx; }
+.head { text-align: center; padding: 32rpx 0 12rpx; }
+.head-emoji { font-size: 130rpx; line-height: 1; }
+
+.main { text-align: center; }
+.name { font-size: 40rpx; font-weight: 700; color: #241B4B; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 18rpx; }
+.tag { font-size: 22rpx; color: #6C5CE7; background: #F2F0FF; border-radius: 999rpx; padding: 8rpx 20rpx; margin: 6rpx; }
+.price-row { margin-top: 24rpx; display: flex; align-items: baseline; justify-content: center; }
+.price { font-size: 52rpx; font-weight: 700; color: #FF7A59; }
+.unit { font-size: 24rpx; color: #B6B1CC; margin-left: 6rpx; }
+.score { font-size: 24rpx; color: #8A85A6; margin-left: 20rpx; }
+.meta { margin-top: 14rpx; font-size: 23rpx; color: #8A85A6; }
+
+.block { margin-top: 24rpx; }
+.block-title { font-size: 24rpx; color: #8A85A6; margin-bottom: 12rpx; }
+.body-text { font-size: 28rpx; line-height: 1.72; color: #3C3566; }
+.body-sub { margin-top: 14rpx; font-size: 24rpx; line-height: 1.65; color: #8A85A6; }
+.tip { background: #FFF9F2; }
+
+.footer {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
+  padding: 20rpx 32rpx 40rpx; background: rgba(247,245,255,0.97);
+  border-top: 2rpx solid rgba(108,92,231,0.08);
+}
+.fav {
+  width: 180rpx; height: 84rpx; line-height: 84rpx; text-align: center;
+  border-radius: 42rpx; border: 2rpx solid rgba(108,92,231,0.3);
+  color: #6C5CE7; font-size: 26rpx; margin-right: 20rpx;
+}
+.fav--on { background: #F2F0FF; }
+.order { flex: 1; height: 84rpx; line-height: 84rpx; font-size: 30rpx; }

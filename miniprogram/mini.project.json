@@ -1,0 +1,12 @@
+{
+  "format": 2,
+  "compileType": "mini",
+  "miniprogramRoot": "miniprogram",
+  "compileOptions": {
+    "component2": true,
+    "enableNodeModuleBabelTransform": false
+  },
+  "developOptions": {
+    "hotReload": true
+  }
+}

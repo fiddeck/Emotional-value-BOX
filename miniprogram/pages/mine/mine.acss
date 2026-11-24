@@ -1,0 +1,41 @@
+.mine { padding-bottom: 80rpx; }
+
+.profile { display: flex; align-items: center; padding: 24rpx 8rpx 36rpx; }
+.avatar {
+  width: 108rpx; height: 108rpx; border-radius: 50%; line-height: 108rpx; text-align: center;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE); color: #FFFFFF; font-size: 44rpx; font-weight: 600;
+}
+.profile-main { margin-left: 24rpx; }
+.nickname { font-size: 34rpx; font-weight: 600; color: #241B4B; }
+.slogan { margin-top: 8rpx; font-size: 23rpx; color: #8A85A6; }
+
+.stats { display: flex; background: #FFFFFF; border-radius: 30rpx; padding: 30rpx 0; }
+.stat { flex: 1; text-align: center; }
+.stat-num { font-size: 40rpx; font-weight: 700; color: #6C5CE7; }
+.stat-label { margin-top: 6rpx; font-size: 22rpx; color: #8A85A6; }
+
+.block-title { margin: 40rpx 8rpx 16rpx; font-size: 26rpx; color: #8A85A6; }
+
+.empty { font-size: 25rpx; color: #B6B1CC; padding: 20rpx 8rpx; }
+
+.record { display: flex; align-items: center; background: #FFFFFF; border-radius: 24rpx; padding: 24rpx 26rpx; margin-bottom: 14rpx; }
+.record-emoji { font-size: 40rpx; margin-right: 20rpx; }
+.record-main { flex: 1; }
+.record-name { font-size: 28rpx; color: #241B4B; }
+.record-meta { margin-top: 6rpx; font-size: 22rpx; color: #8A85A6; }
+.record-price { font-size: 26rpx; color: #FF7A59; }
+
+.backend { display: flex; align-items: center; justify-content: space-between; }
+.backend-state { flex: 1; font-size: 25rpx; color: #5B5480; word-break: break-all; }
+.backend-toggle { font-size: 25rpx; color: #6C5CE7; margin-left: 20rpx; }
+.backend-input { height: 76rpx; background: #F7F5FF; border-radius: 18rpx; padding: 0 22rpx; font-size: 25rpx; }
+.backend-actions { display: flex; margin-top: 18rpx; }
+.mini-btn { padding: 12rpx 34rpx; border-radius: 999rpx; background: #6C5CE7; color: #FFFFFF; font-size: 25rpx; margin-right: 16rpx; }
+.mini-btn--ghost { background: #F2F0FF; color: #6C5CE7; }
+.ph { color: #B6B1CC; }
+
+.about { margin-top: 16rpx; }
+.about-title { font-size: 28rpx; font-weight: 600; color: #241B4B; }
+.about-text { margin-top: 14rpx; font-size: 24rpx; line-height: 1.7; color: #7A7498; }
+
+.danger { margin-top: 40rpx; text-align: center; font-size: 24rpx; color: #C0392B; }

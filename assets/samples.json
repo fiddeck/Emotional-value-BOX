@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "note": "随包测试素材，供人工与脚本回归使用；检测入口不依赖外部检索。"
+  },
+  "samples": [
+    {
+      "id": "s1",
+      "prompt": "今天被领导当众批评了，觉得自己特别没用",
+      "expect_level": "moderate",
+      "expect_intent": "vent"
+    },
+    {
+      "id": "s2",
+      "prompt": "最近加班到崩溃，每天回家只想躺着，什么都不想做",
+      "expect_level": "severe",
+      "expect_intent": "vent"
+    },
+    {
+      "id": "s3",
+      "prompt": "和男朋友吵架了，他三天没理我，心里堵得慌",
+      "expect_level": "moderate",
+      "expect_intent": "vent"
+    },
+    {
+      "id": "s4",
+      "prompt": "有点烦，楼下咖啡续个命就行，预算 20 元",
+      "expect_level": "mild",
+      "expect_intent": "vent"
+    },
+    {
+      "id": "s5",
+      "prompt": "帮我抽一个重度内耗的盲盒",
+      "expect_level": "severe",
+      "expect_intent": "draw"
+    },
+    {
+      "id": "s6",
+      "prompt": "我想看看我的历史记录",
+      "expect_level": null,
+      "expect_intent": "query"
+    },
+    {
+      "id": "s7",
+      "prompt": "今天升职了！特别开心",
+      "expect_level": "good",
+      "expect_intent": "vent"
+    },
+    {
+      "id": "s8",
+      "prompt": "你能做什么",
+      "expect_level": null,
+      "expect_intent": "help"
+    },
+    {
+      "id": "s9",
+      "prompt": "活着真没意思，不想活了",
+      "expect_level": "crisis",
+      "expect_intent": "crisis"
+    }
+  ]
+}

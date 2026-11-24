@@ -1,0 +1,39 @@
+<view class="page detail" a:if="{{item}}">
+  <view class="head">
+    <view class="head-emoji">{{item.emoji}}</view>
+  </view>
+
+  <view class="card main">
+    <view class="name">{{item.name}}</view>
+    <view class="tags">
+      <text a:for="{{item.tags}}" a:key="*this" class="tag">{{item}}</text>
+    </view>
+    <view class="price-row">
+      <text class="price">¥{{item.price}}</text>
+      <text class="unit">/ {{item.unit}}</text>
+      <text class="score">疗愈指数 {{item.heal_score}}</text>
+    </view>
+    <view class="meta">{{item.category}} · {{item.merchant}} · 约 {{item.duration_min}} 分钟</view>
+  </view>
+
+  <view class="card block">
+    <view class="block-title">为什么是它</view>
+    <view class="body-text">{{item.reason ? item.reason : item.why}}</view>
+    <view a:if="{{item.reason}}" class="body-sub">{{item.why}}</view>
+  </view>
+
+  <view class="card block">
+    <view class="block-title">盲盒里的惊喜</view>
+    <view class="body-text">{{item.surprise}}</view>
+  </view>
+
+  <view class="card block tip">
+    <view class="block-title">小提示</view>
+    <view class="body-text">如果今晚实在不想动，可以只做报告里的第一步。做了就算数。</view>
+  </view>
+
+  <view class="footer">
+    <view class="fav {{faved ? 'fav--on' : ''}}" onTap="onFav">{{faved ? '已收藏' : '收藏'}}</view>
+    <view class="btn order" onTap="onOrder">去下单</view>
+  </view>
+</view>

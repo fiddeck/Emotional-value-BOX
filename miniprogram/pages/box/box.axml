@@ -1,0 +1,47 @@
+<view class="page box">
+  <view class="box-title">情绪盲盒</view>
+  <view class="box-sub">它不会解决你的问题，但会给你一个今晚的出口</view>
+
+  <view class="stage stage--{{status}}">
+    <view a:if="{{status !== 'opened'}}" class="lid" onTap="onOpen">
+      <view class="lid-face">
+        <view class="lid-q">?</view>
+        <view class="lid-hint">轻触开启</view>
+      </view>
+      <view class="lid-shadow"></view>
+    </view>
+
+    <view a:else class="reveal">
+      <view class="reveal-emoji">{{picked.item.emoji}}</view>
+      <view class="reveal-name">{{picked.item.name}}</view>
+      <view class="reveal-price">¥{{picked.item.price}}</view>
+      <view class="reveal-tier">{{picked.tierName}} · 疗愈指数 {{picked.item.heal_score}}</view>
+    </view>
+  </view>
+
+  <view a:if="{{status === 'opened'}}" class="detail-card">
+    <view class="detail-row">
+      <text class="detail-key">惊喜</text>
+      <text class="detail-val">{{picked.surprise}}</text>
+    </view>
+    <view class="detail-row">
+      <text class="detail-key">今日彩蛋</text>
+      <text class="detail-val">{{picked.bonus}}</text>
+    </view>
+    <view class="detail-row">
+      <text class="detail-key">为什么是它</text>
+      <text class="detail-val">{{picked.reason}}</text>
+    </view>
+    <view class="detail-row">
+      <text class="detail-key">在哪</text>
+      <text class="detail-val">{{picked.item.merchant}} · 约 {{picked.item.duration_min}} 分钟</text>
+    </view>
+  </view>
+
+  <view a:if="{{status === 'opened'}}" class="actions">
+    <view class="btn" onTap="goDetail">去下单</view>
+    <view class="btn btn--ghost" onTap="onAgain">再抽一个</view>
+  </view>
+
+  <view class="collect" onTap="goMine">我的盲盒 ›</view>
+</view>

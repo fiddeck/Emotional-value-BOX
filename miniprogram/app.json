@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/chat/chat",
+    "pages/report/report",
+    "pages/box/box",
+    "pages/detail/detail",
+    "pages/mine/mine"
+  ],
+  "window": {
+    "defaultTitle": "心屿盲盒",
+    "titleBarColor": "#FFFFFF",
+    "backgroundColor": "#F7F5FF",
+    "pullRefresh": false,
+    "allowsBounceVertical": "NO"
+  }
+}

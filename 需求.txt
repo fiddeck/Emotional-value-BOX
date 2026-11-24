@@ -1,0 +1,96 @@
+支付宝小程序“情绪价值消费盲盒”
+	• 玩法： 年轻人压力大，愿意为情绪买单。用户心情不好时对智能体倾诉，智能体会根据情绪严重程度，推荐不同的消费方案（如：轻度郁闷——推荐一杯9.9的瑞幸；重度内耗——推荐去支付宝买张电影票或进行一次心理咨询服务），形成商业闭环。
+
+提供作品访问方式、完整作品源码及独立功能检测入口，须提供可供评审访问的体验版本及必要的使用说明
+作品总包 product.zip，压缩后大小不超过 200 MB。总包包含以下两部分：
+
+包括作品可访问链接、作品说明、作品演示视频和作品封面图片，用于说明小程序的应用场景、主要功能和实际效果。
+完整作品代码包 agent.zip：包含完整支付宝小程序工程、独立功能检测入口及完整检测运行依赖，压缩后大小不超过 100 MB，放入 product.zip 根目录。
+
+作品形态明确：提交使用千问 AI 平台模型、服务日常生活场景的支付宝智能体小程序。
+源码完整：agent.zip 须包含完整支付宝小程序工程，包括作品所需的小程序源码、必要的后端源码、构建配置及本地资源。
+在独立的 link.md 文件中，提供小程序访问地址或扫码体验方式，说明当前发布状态、操作步骤和必要的使用条件。不要求另外开发网页入口。
+
+独立功能检测入口仅支持 Python 或 JavaScript（Node.js）。代码包根目录须包含 agent.py 或 agent.js 中的一个，作为唯一检测主入口。
+检测主入口须接入所提交智能体的完整业务处理逻辑及模型调用能力，通过 --prompt 接收自然语言指令，在规定的检测环境中完成对应的业务处理流程，不依赖小程序页面操作或人工交互。
+所需源码、运行依赖及测试素材须随 agent.zip 完整提供，平台将根据主入口文件后缀自动识别检测运行时并启动程序。
+程序正常完成须以退出码 0 退出，失败则返回非 0 退出码。
+可以通过复用作品的业务模块并增加适配入口实现，不要求将小程序界面迁移到 Python 或 Node.js。原有部署依赖的其他服务或工具，不得成为千问检测入口启动和完成检测流程的前置条件。
+这里的完整功能指智能体的业务处理能力，不要求在检测环境中运行小程序界面。涉及外部服务或真实下单、支付等功能，须遵守下方检测环境限制。
+
+
+
+环境配置（仅作为说明）
+以下运行时、依赖、模型服务及网络限制均适用于千问独立功能检测入口，不作为支付宝小程序本身的运行环境要求。
+
+检测运行环境为 Linux（Debian 12 x86_64），已预装且仅支持 Node.js 22、Python 3.12。平台根据入口文件后缀自动选择运行时：.py 使用 Python，.js 使用 Node.js，并以 --prompt "..." 传入测试指令，程序需自行解析 prompt 内容完成任务。
+
+以下为具体说明：
+
+作品总包须命名为 product.zip，须为 ZIP 格式，压缩后大小不超过 200 MB。
+代码包须命名为 agent.zip，须为 ZIP 格式，压缩后大小不超过 100 MB，并放在 product.zip 根目录。
+检测入口文件必须位于 agent.zip 根目录，命名为 agent.py 或 agent.js，二选一。
+agent.zip 根目录须包含 agent.json 文件，格式为：
+{"runtime":"name","version":"x.y.z"}
+runtime 由检测入口使用的运行时决定，均为小写，有效取值为 python、node。
+version 为语义化版本号，x.y.z 三部分仅支持数字，示例：1.0.0。
+agent.zip 根目录须根据检测入口实现提供对应的依赖声明文件：Python 提供 requirements.txt，Node.js 提供 package.json。
+在提供依赖声明文件的同时，检测所需的所有依赖必须打包在 agent.zip 内并已适配运行环境，检测运行时环境不提供网络安装能力。
+环境变量 DASHSCOPE_API_KEY 已预置，作为检测时模型调用的 API Key；必须从环境变量中读取使用，其他方式无法成功调用模型。
+环境变量 DASHSCOPE_BASE_URL 及 OPENAI_BASE_URL 已预置，分别作为通过 DashScope API／兼容 OpenAI 格式的 Chat API 调用模型的调用地址。DASHSCOPE_BASE_URL 环境变量以 /api/v1 结尾，OPENAI_BASE_URL 以 /v1 结尾；必须从环境变量中读取使用，其他方式无法成功调用模型。
+环境变量 AGENT_LOG_DIR 指定日志输出目录，相关日志请写入该目录下的 agent.log 中。
+
+模型使用范围：（检测环节仅允许调用规定的模型列表，其他模型无法成功调用。）
+deepseek-v4-flash
+deepseek-v4-flash-0731
+deepseek-v4-pro
+qwen3-tts-flash
+qwen3.6-flash
+qwen3.6-plus
+qwen3.7-max
+qwen3.7-plus
+qwen3.8-max
+
+检测环境不支持使用 MCP、智能体应用、工作流、记忆体、知识库检索、Embedding 等能力；仅提供赛题所需模型推理能力，通过 DashScope API／兼容 OpenAI 格式的 Chat API 进行调用，不支持 Responses API 等调用方式；不支持使用模型内置工具；不支持上传本地文件作为模型输入。Agent 需要正确处理可能遭遇的模型限流响应信息。
+
+网络访问限制：仅允许访问千问 AI 平台模型服务，无法访问其他外部网络。测试指令由 --prompt 直接传入；所需业务样例和本地素材由参与者随 agent.zip 提供，检测入口不得依赖外部检索或临时下载资源。
+退出码约定：0 表示程序正常完成，非 0 表示程序执行失败。
+执行资源限制：单次执行时间限制在 30 分钟内，超时将导致任务失败；运行时使用内存不超过 4 GB。
+版本参数要求：检测主入口必须实现对 --version 参数的支持。通过 --version 启动时，需输出与 agent.json 中 version 字段相同的语义化版本号，退出码为 0。
+
+
+交付项	格式要求	存放位置	内容要求
+完整作品代码包	.zip，固定命名为 agent.zip	product.zip 根目录	包含完整支付宝小程序工程、根目录的 agent.json、唯一检测主入口、完整检测运行依赖和必要本地资源
+作品可访问链接	.md，固定命名为 link.md	product.zip 根目录，独立文件	提供小程序访问地址或扫码体验方式，说明发布状态、操作步骤和必要的使用条件
+作品说明	.pdf，固定命名为 description.pdf	product.zip 根目录，独立文件	说明作品名称、应用场景、主要功能和使用方式，以及独立检测入口的使用说明
+作品演示视频	.mp4，固定命名为 demo.mp4	product.zip 根目录	展示本次参赛小程序的实际功能和效果
+作品封面图片	固定命名为 cover.jpeg、cover.jpg 或 cover.png，比例为 16:9	product.zip 根目录	提供本次参赛作品的封面图片
+
+提交包结构
+product.zip
+├── agent.zip
+├── link.md
+├── description.pdf
+├── demo.mp4
+└── cover.png
+
+agent.zip
+├── agent.json
+├── agent.py
+├── model_client.py
+├── requirements.txt
+├── 已准备好的检测运行依赖
+└── miniprogram/              供参考;完整支付宝小程序工程
+或者
+agent.zip
+├── agent.json
+├── agent.js
+├── model_client.js
+├── package.json
+├── node_modules/
+└── miniprogram/
+
+agent.py／agent.js：独立功能检测入口，支持 --prompt 和 --version，接入所提交智能体的完整业务处理逻辑及模型调用能力。
+model_client.py／model_client.js：模型调用模块的示例名称，文件名称和位置不固定，可按实际工程组织。
+**miniprogram/**：完整支付宝小程序工程，统一包含小程序源码、必要的后端源码、构建配置及本地资源。目录内部按实际工程结构组织，不另行要求根目录分别设置 backend、resources 等目录。
+requirements.txt／package.json 及随包依赖：供检测入口直接加载所需模块；小程序自身的工程配置和依赖说明在 miniprogram/ 内按工程实际组织。

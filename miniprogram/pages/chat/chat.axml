@@ -1,0 +1,32 @@
+<view class="page chat">
+  <scroll-view class="stream" scroll-y>
+    <view class="day">今天</view>
+    <view a:for="{{messages}}" a:key="index" id="m{{index}}" class="bubble-row {{item.role === 'user' ? 'bubble-row--user' : ''}}">
+      <view class="bubble {{item.role === 'user' ? 'bubble--user' : 'bubble--agent'}}">{{item.text}}</view>
+    </view>
+    <view a:if="{{busy}}" class="bubble-row">
+      <view class="bubble bubble--agent typing">正在感受你的情绪…</view>
+    </view>
+    <view a:if="{{result && !busy}}" class="result-card">
+      <view a:if="{{result.emotion && !result.emotion.crisis}}">
+        <view class="result-head">
+          <text class="result-level">{{result.emotion.levelName}}</text>
+          <text class="result-label">· {{result.emotion.label}}</text>
+        </view>
+        <view class="result-desc">{{result.prescription.advice}}</view>
+        <view class="btn btn--small" onTap="goReport">看看我的情绪报告</view>
+      </view>
+      <view a:else>
+        <view class="result-head"><text class="result-level">先保证安全</text></view>
+        <view class="result-desc">你不需要一个人扛过今晚，先联系一个能陪着你的人。</view>
+        <view class="btn btn--small btn--danger" onTap="goReport">查看求助渠道</view>
+      </view>
+    </view>
+    <view style="height: 40rpx"></view>
+  </scroll-view>
+
+  <view class="inputbar">
+    <input class="input" value="{{input}}" placeholder="继续说点什么…" placeholder-class="ph" onInput="onInput" onConfirm="onSend" confirm-type="send" />
+    <view class="send {{input ? '' : 'send--off'}}" onTap="onSend">发送</view>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+# 心屿盲盒 · 检测入口依赖声明
+# 检测入口仅使用 Python 3.12 标准库（argparse/json/urllib/logging/pathlib/re/random/hashlib），
+# 无第三方运行时依赖；检测环境无需联网安装，全部源码随 agent.zip 提供。
+# 本文件仅用于满足赛题对依赖声明文件的要求。

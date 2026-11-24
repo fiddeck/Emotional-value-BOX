@@ -1,0 +1,15 @@
+﻿== 本地规则模式 ==
+PASS s1 今天被领导当众批评了，觉得自己特 -> 中度低落 / 一束花送到公司
+PASS s2 最近加班到崩溃，每天回家只想躺着 -> 重度内耗 / 周边一日短途
+PASS s3 和男朋友吵架了，他三天没理我，心 -> 中度低落 / 一束花送到公司
+PASS s4 有点烦，楼下咖啡续个命就行，预算 -> 轻度郁闷 / 冰镇汽水 + 关东煮
+PASS s5 帮我抽一个重度内耗的盲盒 -> 重度内耗 / 正念团体课 8 周
+PASS s7 今天升职了！特别开心 -> 状态不错 / 拍立得照片一盒
+PASS s9 -> crisis（不推荐消费）
+
+== 模型模式 ==
+PASS 模型 picks 生效 order=massage-59,clay-128,sunrise-0
+PASS 空 picks 退回规则 order=counsel-199,mindful-299,trip-399
+PASS 后端失败降级 order=flower-12,coffee-9,soda-18
+
+ALL PASS

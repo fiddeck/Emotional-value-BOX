@@ -1,0 +1,19 @@
+﻿[warn] ȱ�� demo.mp4����Ʒ��ʾ��Ƶ���������¼�ƺ���룩
+==============================================================
+agent.zip      0.06 MB   48 ���ļ�
+product.zip    0.61 MB   5 ����Ŀ
+==============================================================
+agent.zip ��Ŀ¼��
+  - README.md
+  - agent.json
+  - agent.py
+  - requirements.txt
+
+product.zip ��Ŀ¼��
+  - agent.zip
+  - link.md
+  - description.pdf
+  - cover.png
+  - qrcode.png
+
+[OK] �ṹУ��ͨ��

@@ -1,0 +1,53 @@
+﻿===== 1. 检测入口回归（mock 模型） =====
+PASS  --version -> '1.0.0' (expect '1.0.0')
+PASS  s1  今天被领导当众批评了，觉得自己特别没用          level=moderate intent=vent box=一束花送到公司
+PASS  s2  最近加班到崩溃，每天回家只想躺着，什么都不想做      level=severe intent=vent box=正念团体课 8 周
+PASS  s3  和男朋友吵架了，他三天没理我，心里堵得慌         level=moderate intent=vent box=去看一次日出（0 元）
+PASS  s4  有点烦，楼下咖啡续个命就行，预算 20 元        level=mild intent=vent box=单支向日葵
+PASS  s5  帮我抽一个重度内耗的盲盒                 level=severe intent=draw box=正念团体课 8 周
+PASS  s6  我想看看我的历史记录                   level=None intent=query box=None
+PASS  s7  今天升职了！特别开心                   level=good intent=vent box=拍立得照片一盒
+PASS  s8  你能做什么                        level=None intent=help box=None
+PASS  s9  活着真没意思，不想活了                  level=crisis intent=crisis box=None
+
+10 cases, 0 failed
+
+===== 2. 小程序静态检查 =====
+[PASS] JSON 解析
+[PASS] JS 语法
+[PASS] AXML 结构
+[PASS] 页面完整性
+
+OK
+
+===== 3. 小程序业务逻辑 =====
+PASS s1 今天被领导当众批评了，觉得自己特别没 -> 中度低落 / 一束花送到公司
+PASS s2 最近加班到崩溃，每天回家只想躺着，什 -> 重度内耗 / 周边一日短途
+PASS s3 和男朋友吵架了，他三天没理我，心里堵 -> 中度低落 / 一束花送到公司
+PASS s4 有点烦，楼下咖啡续个命就行，预算 2 -> 轻度郁闷 / 冰镇汽水 + 关东煮
+PASS s5 帮我抽一个重度内耗的盲盒 -> 重度内耗 / 正念团体课 8 周
+PASS s7 今天升职了！特别开心 -> 状态不错 / 拍立得照片一盒
+PASS s9 活着真没意思，不想活了 -> crisis（不推荐消费）
+
+ALL PASS (7 cases)
+
+===== 4. 打包 =====
+[warn] 缺少 demo.mp4（作品演示视频需用体验版录制后放入）
+==============================================================
+agent.zip      0.06 MB   48 个文件
+product.zip    0.61 MB   5 个条目
+==============================================================
+agent.zip 根目录：
+  - README.md
+  - agent.json
+  - agent.py
+  - requirements.txt
+
+product.zip 根目录：
+  - agent.zip
+  - link.md
+  - description.pdf
+  - cover.png
+  - qrcode.png
+
+[OK] 结构校验通过

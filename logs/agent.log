@@ -1,0 +1,273 @@
+2026-11-24 19:58:12,489 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 19:58:13,293 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 19:58:13,293 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:13,293 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:13,293 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:13,294 ERROR [agent] failed: 'gbk' codec can't encode character '\U0001f3fa' in position 581: illegal multibyte sequence
+Traceback (most recent call last):
+  File "F:\代码库\Agent\agent.py", line 106, in main
+    print(json.dumps(result, ensure_ascii=False,
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     indent=2 if args.pretty else None))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\U0001f3fa' in position 581: illegal multibyte sequence
+2026-11-24 19:58:13,897 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=12
+2026-11-24 19:58:13,962 INFO [agent.business] intent=draw prompt_len=12
+2026-11-24 19:58:13,962 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:13,962 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:13,962 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:13,963 ERROR [agent] failed: 'gbk' codec can't encode character '\U0001f6cb' in position 596: illegal multibyte sequence
+Traceback (most recent call last):
+  File "F:\代码库\Agent\agent.py", line 106, in main
+    print(json.dumps(result, ensure_ascii=False,
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     indent=2 if args.pretty else None))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\U0001f6cb' in position 596: illegal multibyte sequence
+2026-11-24 19:58:14,566 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 19:58:14,629 INFO [agent.business] intent=query prompt_len=10
+2026-11-24 19:58:14,630 ERROR [agent] failed: 'gbk' codec can't encode character '\U0001f431' in position 211: illegal multibyte sequence
+Traceback (most recent call last):
+  File "F:\代码库\Agent\agent.py", line 106, in main
+    print(json.dumps(result, ensure_ascii=False,
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     indent=2 if args.pretty else None))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\U0001f431' in position 211: illegal multibyte sequence
+2026-11-24 19:58:15,201 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=5
+2026-11-24 19:58:15,272 INFO [agent.business] intent=help prompt_len=5
+2026-11-24 19:58:15,273 INFO [agent] done intent=help elapsed=0.07s
+2026-11-24 19:58:15,865 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=11
+2026-11-24 19:58:15,928 INFO [agent.business] intent=vent prompt_len=11
+2026-11-24 19:58:15,928 WARNING [agent.business] crisis detected, switch to intervention
+2026-11-24 19:58:15,928 INFO [agent] done intent=crisis elapsed=0.06s
+2026-11-24 19:58:16,494 ERROR [agent] 缺少 --prompt 参数
+2026-11-24 19:58:22,844 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 19:58:22,902 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 19:58:22,902 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:22,902 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:22,902 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:22,904 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 19:58:23,467 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=12
+2026-11-24 19:58:23,525 INFO [agent.business] intent=draw prompt_len=12
+2026-11-24 19:58:23,525 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:23,525 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:23,525 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:23,526 INFO [agent] done intent=draw elapsed=0.06s
+2026-11-24 19:58:24,088 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 19:58:24,170 INFO [agent.business] intent=query prompt_len=10
+2026-11-24 19:58:24,171 INFO [agent] done intent=query elapsed=0.08s
+2026-11-24 19:58:24,751 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=21
+2026-11-24 19:58:24,810 INFO [agent.business] intent=vent prompt_len=21
+2026-11-24 19:58:24,810 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:24,810 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:24,810 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:24,811 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 19:58:25,402 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 19:58:25,462 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 19:58:25,462 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:25,462 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 19:58:25,462 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 19:58:25,463 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 19:59:34,040 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=7
+2026-11-24 19:59:34,094 INFO [agent.business] intent=vent prompt_len=7
+2026-11-24 19:59:34,121 WARNING [agent.llm] model=qwen3.6-flash attempt=0 HTTP 429: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:34,121 INFO [agent.llm] backoff 1.23s
+2026-11-24 19:59:35,364 WARNING [agent.llm] model=qwen3.6-flash attempt=1 HTTP 429: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:35,364 INFO [agent.llm] backoff 2.55s
+2026-11-24 19:59:37,934 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=2 ok chars=163
+2026-11-24 19:59:37,937 INFO [agent] done intent=vent elapsed=3.90s
+2026-11-24 19:59:38,333 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=7
+2026-11-24 19:59:38,390 INFO [agent.business] intent=vent prompt_len=7
+2026-11-24 19:59:38,407 WARNING [agent.llm] model=qwen3.6-flash attempt=0 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:38,407 INFO [agent.llm] backoff 1.13s
+2026-11-24 19:59:39,558 WARNING [agent.llm] model=qwen3.6-flash attempt=1 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:39,558 INFO [agent.llm] backoff 2.23s
+2026-11-24 19:59:41,794 WARNING [agent.llm] model=qwen3.6-flash attempt=2 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:41,795 INFO [agent.llm] backoff 4.26s
+2026-11-24 19:59:46,055 WARNING [agent.llm] model=qwen3.6-flash attempt=3 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:46,055 INFO [agent.llm] backoff 8.30s
+2026-11-24 19:59:54,355 WARNING [agent.llm] model=qwen3.6-flash attempt=4 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:54,356 WARNING [agent.business] model=qwen3.6-flash 调用失败: 模型调用失败: HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}}
+2026-11-24 19:59:54,361 WARNING [agent.llm] model=qwen3.6-plus attempt=0 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:54,361 INFO [agent.llm] backoff 1.38s
+2026-11-24 19:59:55,761 WARNING [agent.llm] model=qwen3.6-plus attempt=1 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:55,762 INFO [agent.llm] backoff 2.72s
+2026-11-24 19:59:58,506 WARNING [agent.llm] model=qwen3.6-plus attempt=2 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 19:59:58,509 INFO [agent.llm] backoff 4.52s
+2026-11-24 20:00:03,052 WARNING [agent.llm] model=qwen3.6-plus attempt=3 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 20:00:03,052 INFO [agent.llm] backoff 8.58s
+2026-11-24 20:00:11,630 WARNING [agent.llm] model=qwen3.6-plus attempt=4 HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}} retryable=True
+2026-11-24 20:00:11,631 WARNING [agent.business] model=qwen3.6-plus 调用失败: 模型调用失败: HTTP 503: {"error": {"code": "Throttling", "message": "mock limit"}}
+2026-11-24 20:00:11,631 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 20:00:11,634 INFO [agent] done intent=vent elapsed=33.30s
+2026-11-24 20:00:11,782 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=3
+2026-11-24 20:00:11,841 INFO [agent.business] intent=vent prompt_len=3
+2026-11-24 20:00:11,841 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 20:00:11,841 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 20:00:11,841 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 20:00:11,842 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 20:00:12,000 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=2
+2026-11-24 20:00:12,056 ERROR [agent] failed: 模型 gpt-4 不在允许列表
+Traceback (most recent call last):
+  File "F:\代码库\Agent\agent.py", line 113, in main
+    raise ValueError(f"模型 {args.model} 不在允许列表")
+ValueError: 模型 gpt-4 不在允许列表
+2026-11-24 21:45:12,280 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:12,341 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:12,357 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=303
+2026-11-24 21:45:12,358 INFO [agent.business] model picks=['massage-59', 'clay-128', 'script-68']
+2026-11-24 21:45:12,358 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:45:12,970 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:13,032 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:13,048 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=219
+2026-11-24 21:45:13,049 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:45:13,049 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:45:13,651 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:13,710 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:13,726 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=176
+2026-11-24 21:45:13,726 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:45:13,726 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:45:53,150 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:53,210 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:53,225 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=303
+2026-11-24 21:45:53,225 INFO [agent.business] model picks=['massage-59', 'clay-128', 'script-68']
+2026-11-24 21:45:53,225 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:45:53,836 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:53,890 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:53,905 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=219
+2026-11-24 21:45:53,905 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:45:53,906 INFO [agent] done intent=vent elapsed=0.07s
+2026-11-24 21:45:54,535 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:45:54,600 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:45:54,620 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=176
+2026-11-24 21:45:54,620 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:45:54,620 INFO [agent] done intent=vent elapsed=0.09s
+2026-11-24 21:46:43,854 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:46:43,917 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:46:43,933 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=303
+2026-11-24 21:46:43,933 INFO [agent.business] model picks=['massage-59', 'clay-128', 'script-68']
+2026-11-24 21:46:43,934 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:46:44,580 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:46:44,639 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:46:44,660 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=219
+2026-11-24 21:46:44,661 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:46:44,661 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:46:45,284 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:46:45,344 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:46:45,362 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=176
+2026-11-24 21:46:45,362 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:46:45,363 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:52:56,004 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:52:56,064 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:52:56,080 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=336
+2026-11-24 21:52:56,080 INFO [agent.business] model picks=['massage-88', 'clay-128', 'flower-88']
+2026-11-24 21:52:56,081 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:52:56,674 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:52:56,734 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:52:56,751 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=252
+2026-11-24 21:52:56,751 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:52:56,751 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 21:52:57,361 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 21:52:57,420 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 21:52:57,453 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=209
+2026-11-24 21:52:57,454 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 21:52:57,454 INFO [agent] done intent=vent elapsed=0.09s
+2026-11-24 22:04:15,588 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=195
+2026-11-24 22:04:15,651 INFO [agent.business] intent=query prompt_len=195
+2026-11-24 22:04:15,652 INFO [agent] done intent=query elapsed=0.06s
+2026-11-24 22:08:58,720 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=195
+2026-11-24 22:08:58,779 INFO [agent.business] intent=query prompt_len=195
+2026-11-24 22:08:58,780 INFO [agent] done intent=query elapsed=0.06s
+2026-11-24 22:14:55,942 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,000 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,001 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,001 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,001 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,001 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,002 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,124 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,183 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,184 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,184 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,184 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,184 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,185 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,258 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,315 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,316 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,316 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,316 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,316 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,317 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,390 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,447 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,449 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,449 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,449 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,449 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,449 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,523 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,585 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,587 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,587 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,587 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,587 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,587 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,660 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,720 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,721 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,721 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,721 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,721 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,722 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,808 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,863 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,864 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,864 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,864 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,865 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,865 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:56,933 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:56,987 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:56,988 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,988 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:56,988 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:56,988 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:56,988 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:57,067 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:57,131 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:57,132 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,133 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,133 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:57,133 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:57,133 INFO [agent] done intent=vent elapsed=0.07s
+2026-11-24 22:14:57,204 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:57,263 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:57,264 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,264 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,264 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:57,264 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:57,265 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:14:57,339 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=10
+2026-11-24 22:14:57,397 INFO [agent.business] intent=vent prompt_len=10
+2026-11-24 22:14:57,398 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,398 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-24 22:14:57,398 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-24 22:14:57,398 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:14:57,399 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-24 22:15:21,883 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 22:15:21,943 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 22:15:21,959 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=336
+2026-11-24 22:15:21,959 INFO [agent.business] model picks=['escape-78', 'sunrise-0', 'hotpot-46']
+2026-11-24 22:15:21,960 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 22:15:22,561 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 22:15:22,621 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 22:15:22,637 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=252
+2026-11-24 22:15:22,637 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:15:22,638 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-24 22:15:23,245 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-24 22:15:23,308 INFO [agent.business] intent=vent prompt_len=19
+2026-11-24 22:15:23,324 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=209
+2026-11-24 22:15:23,324 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-24 22:15:23,325 INFO [agent] done intent=vent elapsed=0.08s

@@ -1,0 +1,58 @@
+<view class="page report">
+  <block a:if="{{crisis}}">
+    <view class="crisis-card">
+      <view class="crisis-title">你现在的状态，不适合一个人扛</view>
+      <view class="crisis-text">这一档我们不做任何消费推荐。先让自己安全，是最重要的事。</view>
+      <view a:for="{{hotlines}}" a:key="number" class="hotline" onTap="callHotline" data-number="{{item.number}}">
+        <view class="hotline-name">{{item.name}}</view>
+        <view class="hotline-number">{{item.number}}</view>
+        <view class="hotline-hours">{{item.hours}} · 点击拨打</view>
+      </view>
+      <view class="crisis-tip">如果已经出现伤害自己的行为或计划，请直接拨打 120 或前往最近的医院急诊。</view>
+    </view>
+    <view class="btn btn--ghost" onTap="goBack">返回</view>
+  </block>
+
+  <block a:else>
+    <view class="mood-card">
+      <view class="mood-kicker">情绪报告</view>
+      <view class="mood-level">{{result.emotion.levelName}}</view>
+      <view class="mood-meta">主情绪 {{result.emotion.label}} · 强度 {{result.emotion.intensity}}/5</view>
+      <view class="meter">
+        <view a:for="{{dots}}" a:key="*this" class="meter-dot {{item <= result.emotion.intensity ? 'meter-dot--on' : ''}}"></view>
+      </view>
+      <view class="mood-reason">{{result.emotion.reason}}</view>
+    </view>
+
+    <view class="card block">
+      <view class="block-title">它想对你说</view>
+      <view class="empathy">{{result.prescription.empathy}}</view>
+      <view class="advice">{{result.prescription.advice}}</view>
+    </view>
+
+    <view class="card block">
+      <view class="block-title">今晚的三件小事</view>
+      <view a:for="{{result.prescription.ritual}}" a:key="*this" class="step">
+        <view class="step-index">{{index + 1}}</view>
+        <view class="step-text">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="outside-row">
+      <view class="block-title outside">为你挑的 3 个方案</view>
+      <view class="shuffle {{shuffling ? 'shuffle--off' : ''}}" onTap="onShuffle">{{shuffling ? '换一批中…' : '换一批 ↻'}}</view>
+    </view>
+    <view a:for="{{result.candidates}}" a:key="id" class="option" onTap="goDetail" data-id="{{item.id}}">
+      <view class="option-emoji">{{item.emoji}}</view>
+      <view class="option-main">
+        <view class="option-name">{{item.name}}</view>
+        <view a:if="{{item.reason}}" class="option-reason">{{item.reason}}</view>
+        <view a:else class="option-tags">{{item.category}} · 疗愈指数 {{item.heal_score}}</view>
+      </view>
+      <view class="option-price">¥{{item.price}}</view>
+    </view>
+
+    <view class="btn" onTap="goBox">抽一个盲盒</view>
+    <view class="hint">盲盒从上面的方案里随机揭晓，给你一点不确定的期待</view>
+  </block>
+</view>

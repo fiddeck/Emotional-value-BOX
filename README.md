@@ -1,0 +1,76 @@
+# 心屿盲盒 · 情绪价值消费盲盒
+
+支付宝智能体小程序 + 千问 AI 平台模型。用户倾诉情绪 → 系统判断等级 → 从本地库挑 3 个消费方案 →
+抽一个盲盒 → 给出今晚能做的三步小仪式。高风险表达直接切危机干预，不做消费推荐。
+
+## 目录
+
+```
+agent.zip
+├── agent.json            # {"runtime":"python","version":"1.0.0"}
+├── agent.py              # 独立功能检测主入口（--prompt / --version）
+├── requirements.txt      # 依赖声明（纯标准库）
+├── core/                 # 业务内核
+│   ├── emotion.py        # 规则情绪引擎（含危机识别）
+│   ├── catalog.py        # 方案库加载与筛选
+│   ├── blindbox.py       # 盲盒加权抽取（可复现种子）
+│   ├── llm.py            # 模型客户端（重试 / 端点降级 / 白名单）
+│   └── business.py       # 一次完整业务编排
+├── assets/
+│   ├── catalog.json      # 20 个方案 / 4 个价位档
+│   └── samples.json      # 回归样例
+└── miniprogram/          # 完整支付宝小程序工程
+    ├── app.js / app.json / app.acss / mini.project.json
+    ├── pages/            # index chat report box detail mine
+    ├── utils/            # emotion select api store data
+    └── backend/          # 可选模型代理（零依赖 Node）
+```
+
+## 用支付宝小程序 IDE 打开
+
+两种方式，任选其一：
+
+1. **打开仓库根目录** `F:\代码库\Agent`：根目录的 `mini.project.json` 已配置
+   `"miniprogramRoot": "miniprogram"`，IDE 会自动到 `miniprogram/` 下找 `app.json`。
+2. **直接打开 `F:\代码库\Agent\miniprogram`**：这就是小程序工程根目录，最稳妥。
+
+> 若 IDE 仍报 `ENOENT: app.json`，说明它缓存了旧的项目配置：用「文件 → 打开项目」
+> 重新选择 `miniprogram` 目录即可，不要选仓库根目录。
+
+## 本地运行检测入口
+
+```bash
+export DASHSCOPE_API_KEY=sk-xxx
+export OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+python agent.py --version
+python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
+```
+
+没有 Key 也能跑：模型不可用时自动降级为本地规则引擎，结果里会标记 `degraded: true`。
+
+## 开发与自测
+
+```bash
+python tools/mock_llm_server.py 18089      # 本地 mock 模型（另开终端）
+OPENAI_BASE_URL=http://127.0.0.1:18089/v1 DASHSCOPE_API_KEY=mock \
+  python tools/selftest.py                 # 检测入口回归（10 条）
+python tools/check_miniprogram.py          # 小程序静态检查
+node tools/check_mp_logic.js               # 小程序业务逻辑回归（与 Python 同源）
+python tools/gen_mp_data.py                # 改完词表/方案库后重新生成小程序 data.js
+```
+
+## 打包
+
+```bash
+python build.py     # 产出 dist/agent.zip 与 dist/product.zip，并校验结构与体积
+```
+
+## 设计取舍
+
+- **离线也不重复**：59 个方案 + 15 条彩蛋 + 每种情绪 3 套话术，候选在加权窗口内随机抽，
+  盲盒按"第几次抽"换种子并排除刚抽到的一个——没有模型时也有变化。
+- **模型决策、规则把关**：千问负责语义情绪判断、从候选池挑 3 个方案并写理由、生成共情话术；
+  规则负责危机识别、等级阈值、预算过滤、候选池生成，以及校验模型给的 `picks`（id 白名单）。
+  模型限流、返回空或编造 id 时自动退回规则排序，业务仍然完整——这一点对检测环境尤其重要。
+- **小程序不带 Key**：模型调用只在可选后端 `miniprogram/backend/` 发生；后端挂掉小程序自动降级。
+- **危机优先**：自伤/自杀表达由规则强制接管，不进入消费链路，也不会被模型改写。

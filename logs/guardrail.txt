@@ -1,0 +1,5 @@
+﻿PASS  model  source=model order=['massage-59', 'clay-128', 'script-68']
+PASS  bad    source=rules order=['clay-128', 'sunrise-0', 'flower-88']
+PASS  empty  source=rules order=['clay-128', 'sunrise-0', 'flower-88']
+
+3 cases, 0 failed
