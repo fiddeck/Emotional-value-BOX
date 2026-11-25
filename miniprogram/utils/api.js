@@ -105,7 +105,7 @@ function analyzeLocal(prompt, opts) {
         courageLine: '你不需要一个人扛过今晚。',
         ritual: C.RITUALS.crisis
       },
-      support: { hotlines: C.HOTLINES, note: '这一档不做消费推荐，先确保安全。' },
+      support: { hotlines: C.HOTLINES, note: '这一档不做消费推荐，先确保你的安全。' },
       degraded: false,
       modelUsed: false,
       createdAt: Date.now()
@@ -164,7 +164,7 @@ function analyzeLocal(prompt, opts) {
       courageLine: '今晚先把自己照顾好。',
       ritual: emo.crisis ? C.RITUALS.crisis : (C.RITUALS[emo.level] || C.RITUALS.mild)
     },
-    support: emo.crisis ? { hotlines: C.HOTLINES, note: '这一档不做消费推荐，先确保安全。' } : null,
+    support: emo.crisis ? { hotlines: C.HOTLINES, note: '这一档不做消费推荐，先确保你的安全。' } : null,
     exclude: exclude,
     nonce: opts.nonce || 0,
     modelBonus: '',
@@ -200,7 +200,7 @@ function decide(result) {
         exclude: result.exclude || [],
         nonce: result.nonce || 0
       },
-      timeout: 30000,   // 千问首包偶发 20s+，给足时间；超时则自动降级
+      timeout: 35000,   // 千问首包偶发 20s+，给足时间；超时则自动降级，生成时间有点紧QwQ
       success: function (res) {
         var body = res.data || {};
         if (!body || !body.ok) return resolve(result);
