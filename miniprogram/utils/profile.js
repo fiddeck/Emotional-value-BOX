@@ -2,6 +2,7 @@
 var store = require('./store.js');
 
 var DEFAULT = { nickname: '你', avatarText: '你', avatarUrl: '' };
+var DAY_MS = 24 * 60 * 60 * 1000;
 
 function load() {
   var saved = store.read('profile', null) || {};
@@ -66,4 +67,37 @@ function syncFromAlipay() {
   });
 }
 
-module.exports = { DEFAULTS: DEFAULT, load: load, save: save, syncFromAlipay: syncFromAlipay };
+// ---------- 陪伴天数（按注册时间推算，与抽盒次数无关） ----------
+function ensureRegistered() {
+  var ts = store.read('registeredAt', 0);
+  if (typeof ts !== 'number' || !ts) {
+    ts = Date.now();
+    store.write('registeredAt', ts);
+  }
+  return ts;
+}
+
+// 完整经过的自然日数；注册当天为 0
+function nights(now) {
+  var start = ensureRegistered();
+  var diff = (typeof now === 'number' ? now : Date.now()) - start;
+  if (diff <= 0) return 0;
+  return Math.floor(diff / DAY_MS);
+}
+
+// 清理本地数据时调用：从今天重新开始计算
+function resetRegistration() {
+  var ts = Date.now();
+  store.write('registeredAt', ts);
+  return ts;
+}
+
+module.exports = {
+  DEFAULTS: DEFAULT,
+  load: load,
+  save: save,
+  syncFromAlipay: syncFromAlipay,
+  ensureRegistered: ensureRegistered,
+  nights: nights,
+  resetRegistration: resetRegistration
+};

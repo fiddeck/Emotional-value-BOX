@@ -1,4 +1,5 @@
 var api = require('../../utils/api.js');
+var tap = require('../../utils/tap.js');
 
 Page({
   data: {
@@ -18,6 +19,7 @@ Page({
   },
 
   onOpen() {
+    if (!tap.allow(this, 'open')) return;
     if (this.data.status !== 'closed') return;
     var self = this;
     this.setData({ status: 'shaking' });
@@ -30,10 +32,12 @@ Page({
   },
 
   onAgain() {
+    if (!tap.allow(this, 'again')) return;
     this.setData({ status: 'closed', picked: null });
   },
 
   goDetail() {
+    if (!tap.allow(this, 'detail')) return;
     var p = this.data.picked;
     if (!p) return;
     getApp().globalData.selectedId = p.item.id;
@@ -41,6 +45,7 @@ Page({
   },
 
   goMine() {
+    if (!tap.allow(this, 'mine')) return;
     my.navigateTo({ url: '/pages/mine/mine' });
   }
 });

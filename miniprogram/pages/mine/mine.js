@@ -1,10 +1,13 @@
 var store = require('../../utils/store.js');
 var profile = require('../../utils/profile.js');
 var custom = require('../../utils/custom.js');
+var tap = require('../../utils/tap.js');
 
 Page({
   data: {
     stats: { total: 0, saved: 0, counts: {} },
+    nights: 0,
+    slogan: '从今天开始，慢慢来',
     history: [],
     favorites: [],
     favExpanded: true,
@@ -34,12 +37,17 @@ Page({
       customItems: custom.load(),
       nickname: p.nickname,
       avatarText: p.avatarText,
-      avatarUrl: p.avatarUrl
+      avatarUrl: p.avatarUrl,
+      nights: profile.nights(),
+      slogan: profile.nights() > 0
+        ? '你已经好好撑过了 ' + profile.nights() + ' 个夜晚'
+        : '从今天开始，慢慢来'
     });
   },
 
   // ---------- 昵称 ----------
   editName() {
+    if (!tap.allow(this, 'editName')) return;
     this.setData({ editingName: true, nameDraft: this.data.nickname });
   },
 
@@ -48,6 +56,7 @@ Page({
   },
 
   saveName() {
+    if (!tap.allow(this, 'saveName')) return;
     var name = (this.data.nameDraft || '').trim();
     if (!name) {
       my.showToast({ content: '昵称不能为空', type: 'none' });
@@ -67,6 +76,7 @@ Page({
 
   // ---------- 支付宝资料（预留） ----------
   syncAlipay() {
+    if (!tap.allow(this, 'sync')) return;
     var self = this;
     profile.syncFromAlipay().then(function (p) {
       if (!p) {
@@ -80,10 +90,12 @@ Page({
 
   // ---------- 收藏 ----------
   toggleFav() {
+    if (!tap.allow(this, 'toggleFav')) return;
     this.setData({ favExpanded: !this.data.favExpanded });
   },
 
   removeCustom(e) {
+    if (!tap.allow(this, 'removeCustom')) return;
     var id = e.currentTarget.dataset.id;
     var list = custom.remove(id);
     this.setData({ customItems: list });
@@ -91,6 +103,7 @@ Page({
   },
 
   removeFav(e) {
+    if (!tap.allow(this, 'removeFav')) return;
     var id = e.currentTarget.dataset.id;
     var list = store.removeFavorite(id);
     this.setData({ favorites: list, stats: store.stats() });
@@ -98,6 +111,7 @@ Page({
   },
 
   goDetail(e) {
+    if (!tap.allow(this, 'detail')) return;
     var id = e.currentTarget.dataset.id;
     getApp().globalData.selectedId = id;
     my.navigateTo({ url: '/pages/detail/detail?id=' + id });
@@ -109,6 +123,7 @@ Page({
   },
 
   saveUrl() {
+    if (!tap.allow(this, 'saveUrl')) return;
     var url = (this.data.backendUrl || '').trim();
     getApp().globalData.config.backendUrl = url;
     store.write('backendUrl', url);
@@ -121,16 +136,20 @@ Page({
   },
 
   clearData() {
+    if (!tap.allow(this, 'clear')) return;
     var self = this;
     my.confirm({
       title: '清空记录',
-      content: '本地的情绪记录与收藏会一起清空，确定吗？',
+      content: '情绪记录、收藏会清空，陪伴天数也会从今天重新计算，确定吗？',
       confirmButtonText: '清空',
       cancelButtonText: '再想想',
       success: function (res) {
         if (!res.confirm) return;
         store.write('history', []);
         store.write('favorites', []);
+        store.clearOrders();
+        profile.resetRegistration();      // 陪伴天数归 0，从今天重新算
+        self.setData({ nights: 0, slogan: '从今天开始，慢慢来' });
         // 不清空千问定制库：那是攒下来的个人方案，清掉可惜
 
         self.refresh();
@@ -139,6 +158,7 @@ Page({
   },
 
   goIndex() {
+    if (!tap.allow(this, 'goIndex')) return;
     my.reLaunch({ url: '/pages/index/index' });
   }
 });

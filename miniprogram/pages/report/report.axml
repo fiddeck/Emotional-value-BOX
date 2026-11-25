@@ -45,7 +45,10 @@
     <view a:for="{{result.candidates}}" a:key="id" class="option" onTap="goDetail" data-id="{{item.id}}">
       <view class="option-emoji">{{item.emoji}}</view>
       <view class="option-main">
-        <view class="option-name">{{item.name}}</view>
+        <view class="title-row">
+          <text class="option-name">{{item.name}}</text>
+          <image a:if="{{item.source === 'qwen'}}" class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+        </view>
         <view a:if="{{item.reason}}" class="option-reason">{{item.reason}}</view>
         <view a:else class="option-tags">{{item.category}} · 疗愈指数 {{item.heal_score}}</view>
       </view>

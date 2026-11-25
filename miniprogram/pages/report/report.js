@@ -1,5 +1,6 @@
 var COPY = require('../../utils/data.js').COPY;
 var api = require('../../utils/api.js');
+var tap = require('../../utils/tap.js');
 
 Page({
   data: {
@@ -25,6 +26,7 @@ Page({
 
   // 换一批：排除当前 3 个，带上换批次序号，模型会给出另一组方案与理由
   onShuffle() {
+    if (!tap.allow(this, 'shuffle')) return;
     var r = this.data.result;
     if (!r || this.data.shuffling) return;
     var self = this;
@@ -45,21 +47,25 @@ Page({
   },
 
   goBox() {
+    if (!tap.allow(this, 'box')) return;
     my.navigateTo({ url: '/pages/box/box' });
   },
 
   goDetail(e) {
+    if (!tap.allow(this, 'detail')) return;
     var id = e.currentTarget.dataset.id;
     getApp().globalData.selectedId = id;
     my.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
   callHotline(e) {
+    if (!tap.allow(this, 'call')) return;
     var number = e.currentTarget.dataset.number;
     my.makePhoneCall({ number: number });
   },
 
   goBack() {
+    if (!tap.allow(this, 'back')) return;
     my.navigateBack();
   }
 });

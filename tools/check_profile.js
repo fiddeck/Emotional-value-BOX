@@ -34,9 +34,37 @@ store.write('favorites', [
   { id: 'movie-45', name: '一张电影票', emoji: '🎬', price: 45 },
   { id: 'cat-39', name: '猫咖一小时', emoji: '🐱', price: 39 }
 ]);
+// 花费只统计「去下单」，抽盒不计钱
+store.write('history', [
+  { id: 'movie-45', name: '一张电影票', emoji: '🎬', price: 45, levelName: '中度低落', label: '委屈', at: 1 },
+  { id: 'cat-39', name: '猫咖一小时', emoji: '🐱', price: 39, levelName: '轻度郁闷', label: '疲惫', at: 2 }
+]);
+store.clearOrders();
+check(store.stats().saved === 0, '只抽盒不下单时花费为 0');
+store.addOrder({ id: 'movie-45', name: '一张电影票', emoji: '🎬', price: 45 });
+check(store.stats().saved === 45, '下单后计入 45 元');
+store.addOrder({ id: 'cat-39', name: '猫咖一小时', emoji: '🐱', price: 39 });
+check(store.stats().saved === 84 && store.stats().orders === 2, '两笔订单累计 84 元');
+store.clearOrders();
+check(store.stats().saved === 0, '清空订单后归 0');
+
+store.write('favorites', [
+  { id: 'movie-45', name: '一张电影票', emoji: '🎬', price: 45 },
+  { id: 'cat-39', name: '猫咖一小时', emoji: '🐱', price: 39 }
+]);
 const list = store.removeFavorite('movie-45');
 check(list.length === 1 && list[0].id === 'cat-39', '移除收藏只删指定条目');
 check(store.favorites().length === 1, '移除结果落盘');
+
+// 陪伴天数：按注册时间推算，与抽盒次数无关
+const t0 = profile.ensureRegistered();
+check(typeof t0 === 'number' && t0 > 0, '首次调用写入注册时间');
+check(profile.nights(t0) === 0, '注册当天为 0 个夜晚');
+check(profile.nights(t0 + 3 * 24 * 3600 * 1000) === 3, '三天后为 3 个夜晚');
+check(profile.nights(t0 + 23 * 3600 * 1000) === 0, '不满一天仍算 0');
+const t1 = profile.resetRegistration();
+check(t1 >= t0, '重置后注册时间更新');
+check(profile.nights(t1) === 0, '重置后归 0');
 
 console.log(failed === 0 ? '\nALL PASS' : '\n' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);

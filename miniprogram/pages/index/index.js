@@ -1,5 +1,6 @@
 var store = require('../../utils/store.js');
 var profile = require('../../utils/profile.js');
+var tap = require('../../utils/tap.js');
 
 // 标签对应的"脚手架"句子：只用于帮用户开口，不覆盖用户自己写的内容
 var TAG_PHRASES = {
@@ -78,6 +79,7 @@ Page({
   },
 
   onStart() {
+    if (!tap.allow(this, 'start')) return;
     var prompt = (this.data.prompt || '').trim();
     if (!prompt) {
       my.showToast({ content: '先说一句现在的感受吧', type: 'none' });
@@ -89,6 +91,7 @@ Page({
   },
 
   goMine() {
+    if (!tap.allow(this, 'mine')) return;
     my.navigateTo({ url: '/pages/mine/mine' });
   }
 });

@@ -1,4 +1,5 @@
 var api = require('../../utils/api.js');
+var tap = require('../../utils/tap.js');
 
 Page({
   data: {
@@ -45,6 +46,7 @@ Page({
   },
 
   onSend() {
+    if (!tap.allow(this, 'send')) return;
     var text = (this.data.input || '').trim();
     if (!text || this.data.busy) return;
     this.setData({ input: '' });
@@ -52,6 +54,7 @@ Page({
   },
 
   goReport() {
+    if (!tap.allow(this, 'report')) return;
     var r = this.data.result;
     if (!r) return;
     if (r.emotion && r.emotion.crisis) {
@@ -62,6 +65,7 @@ Page({
   },
 
   goBack() {
+    if (!tap.allow(this, 'back')) return;
     my.navigateBack();
   }
 });

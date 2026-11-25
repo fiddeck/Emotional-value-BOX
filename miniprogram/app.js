@@ -1,5 +1,6 @@
 // 心屿盲盒 · 小程序入口
 var config = require('./config.js');
+var profile = require('./utils/profile.js');
 
 App({
   globalData: {
@@ -19,6 +20,9 @@ App({
       stored = null;
     }
     this.globalData.profile = stored || { nickname: '你', budget: 60, history: [] };
+
+    // 首次启动记录注册时间，用于「已经撑过 N 个夜晚」
+    profile.ensureRegistered();
 
     // 用户手动填过的后端地址优先
     var savedUrl = null;

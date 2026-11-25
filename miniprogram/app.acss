@@ -50,3 +50,19 @@ page {
   font-weight: 700;
   letter-spacing: 1rpx;
 }
+
+/* 标题 + Qwen 标识：千问生成/挑选的内容会带上这个角标 */
+.title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.qwen-badge {
+  /* 与标题同高，不超过行内 emoji（44rpx），保证不撑高列表/卡片 */
+  width: 40rpx;
+  height: 40rpx;
+  margin-left: 10rpx;
+  flex: none;
+  align-self: center;
+}

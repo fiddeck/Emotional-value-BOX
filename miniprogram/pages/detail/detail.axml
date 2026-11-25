@@ -4,7 +4,10 @@
   </view>
 
   <view class="card main">
-    <view class="name">{{item.name}}</view>
+    <view class="title-row name-row">
+      <text class="name">{{item.name}}</text>
+      <image a:if="{{item.source === 'qwen'}}" class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+    </view>
     <view class="tags">
       <text a:for="{{item.tags}}" a:key="*this" class="tag">{{item}}</text>
     </view>
@@ -34,6 +37,6 @@
 
   <view class="footer">
     <view class="fav {{faved ? 'fav--on' : ''}}" onTap="onFav">{{faved ? '已收藏' : '收藏'}}</view>
-    <view class="btn order" onTap="onOrder">去下单</view>
+    <view class="btn order {{ordered ? 'order--done' : ''}}" onTap="onOrder">{{ordered ? '已下单' : '去下单'}}</view>
   </view>
 </view>

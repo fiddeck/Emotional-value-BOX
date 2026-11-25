@@ -30,3 +30,4 @@
 }
 .fav--on { background: #F2F0FF; }
 .order { flex: 1; height: 84rpx; line-height: 84rpx; font-size: 30rpx; }
+.order--done { background: #F2F0FF; color: #6C5CE7; box-shadow: none; }

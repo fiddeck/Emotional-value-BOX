@@ -15,7 +15,7 @@
         <text class="name-btn" onTap="saveName">保存</text>
         <text class="name-btn name-btn--ghost" onTap="cancelName">取消</text>
       </view>
-      <view class="slogan">你已经好好撑过了 {{stats.total}} 个夜晚</view>
+      <view class="slogan">{{slogan}}</view>
     </view>
   </view>
 
@@ -56,7 +56,10 @@
     <view class="custom-main" onTap="goDetail" data-id="{{item.id}}">
       <text class="custom-emoji">{{item.emoji}}</text>
       <view class="custom-text">
-        <view class="custom-name">{{item.name}}</view>
+        <view class="title-row">
+          <text class="custom-name">{{item.name}}</text>
+          <image class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+        </view>
         <view class="custom-meta">{{item.why}}</view>
       </view>
     </view>

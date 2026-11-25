@@ -38,6 +38,23 @@ function addHistory(record) {
   write('history', list.slice(0, 60));
 }
 
+// 订单：只有点了「去下单」才记录，用于统计"为情绪花的钱"
+function orders() { return read('orders', []); }
+
+function addOrder(item) {
+  var list = orders();
+  list.unshift({
+    id: item.id,
+    name: item.name,
+    emoji: item.emoji,
+    price: Number(item.price) || 0,
+    at: Date.now()
+  });
+  write('orders', list.slice(0, 200));
+}
+
+function clearOrders() { write('orders', []); }
+
 function favorites() { return read('favorites', []); }
 
 function removeFavorite(itemId) {
@@ -58,14 +75,22 @@ function toggleFavorite(item) {
 
 function stats() {
   var list = history();
+  var paid = orders();
   var counts = {};
   list.forEach(function (r) {
     counts[r.levelName] = (counts[r.levelName] || 0) + 1;
   });
-  return { total: list.length, counts: counts, saved: list.reduce(function (a, r) { return a + (r.price || 0); }, 0) };
+  // 花费只统计真正点过「去下单」的方案，抽盒本身不计钱
+  return {
+    total: list.length,
+    counts: counts,
+    orders: paid.length,
+    saved: paid.reduce(function (a, r) { return a + (Number(r.price) || 0); }, 0)
+  };
 }
 
 module.exports = { read: read, write: write, history: history, addHistory: addHistory,
                    favorites: favorites, toggleFavorite: toggleFavorite, stats: stats,
                    drawCount: drawCount, bumpDraw: bumpDraw, recentDrawnIds: recentDrawnIds,
-                   removeFavorite: removeFavorite };
+                   removeFavorite: removeFavorite,
+                   orders: orders, addOrder: addOrder, clearOrders: clearOrders };

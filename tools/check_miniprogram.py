@@ -99,7 +99,7 @@ def check_pages() -> list[str]:
     for page in app["pages"]:
         js = (MP / (page + ".js")).read_text("utf-8")
         axml = (MP / (page + ".axml")).read_text("utf-8")
-        for handler in set(re.findall(r'on(?:Tap|Input|Confirm|Change|Submit)="(\w+)"', axml)):
+        for handler in set(re.findall(r'on(?:Tap|Input|Confirm|Change|Submit|Error|Load)="(\w+)"', axml)):
             if not re.search(r"\b" + handler + r"\s*\(", js):
                 errs.append(f"{page}.axml 绑定的 {handler} 在 .js 中未定义")
     return errs
