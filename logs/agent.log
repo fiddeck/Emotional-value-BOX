@@ -344,3 +344,11 @@ ValueError: 模型 gpt-4 不在允许列表
 2026-11-25 00:20:22,014 INFO [agent.business] model picks=['movie-45', 'sauna-58', 'ramen-42']
 2026-11-25 00:20:22,015 INFO [agent] done intent=vent elapsed=25.56s
 2026-11-25 00:43:39,443 INFO [agent] selfcheck ok=False reason=missing_api_key
+2026-11-26 00:11:18,851 INFO [agent] selfcheck ok=False reason=missing_api_key
+2026-11-26 00:21:06,554 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=19
+2026-11-26 00:21:06,615 INFO [agent.business] intent=vent prompt_len=19
+2026-11-26 00:21:06,617 WARNING [agent.business] model=qwen3.6-flash 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-26 00:21:06,617 WARNING [agent.business] model=qwen3.6-plus 调用失败: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-26 00:21:06,617 WARNING [agent.business] 模型全部不可用，降级为规则模板
+2026-11-26 00:21:06,617 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-26 00:21:06,618 INFO [agent] done intent=vent elapsed=0.06s
