@@ -343,3 +343,4 @@ ValueError: 模型 gpt-4 不在允许列表
 2026-11-25 00:20:22,012 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=398
 2026-11-25 00:20:22,014 INFO [agent.business] model picks=['movie-45', 'sauna-58', 'ramen-42']
 2026-11-25 00:20:22,015 INFO [agent] done intent=vent elapsed=25.56s
+2026-11-25 00:43:39,443 INFO [agent] selfcheck ok=False reason=missing_api_key
