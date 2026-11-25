@@ -90,7 +90,7 @@ Page({
 
   // ---------- 收藏 ----------
   toggleFav() {
-    if (!tap.allow(this, 'toggleFav')) return;
+    // 只控制列表展开/收起，本地状态切换，不需要 2 秒节流
     this.setData({ favExpanded: !this.data.favExpanded });
   },
 

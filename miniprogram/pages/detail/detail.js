@@ -32,7 +32,7 @@ Page({
   },
 
   onFav() {
-    if (!tap.allow(this, 'fav')) return;
+    // 收藏/取消收藏是随时可点的轻操作，不做 2 秒节流
     var item = this.data.item;
     if (!item) return;
     var added = store.toggleFavorite(item);
