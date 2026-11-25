@@ -87,6 +87,32 @@ def check_axml() -> list[str]:
     return errs
 
 
+def check_upload_exclude() -> list[str]:
+    """上传黑名单检查：密钥、检测入口、工具不该被送上云构建；但要保留小程序资源。"""
+    errs = []
+    cfg = json.loads((ROOT / "mini.project.json").read_text("utf-8"))
+    exclude = set(cfg.get("uploadExclude") or [])
+    if not exclude:
+        errs.append("mini.project.json 缺少 uploadExclude")
+    required = ["agent.py", "core/**", "tools/**", "dist/**", "logs/**"]
+    if (ROOT / "apikey.txt").exists():
+        required.append("apikey.txt")
+    for item in required:
+        if item not in exclude:
+            errs.append(f"uploadExclude 未包含 {item}")
+    # Qwen 角标依赖 miniprogram/assets，不能被排除
+    for pattern in exclude:
+        if pattern.startswith("miniprogram/assets") or pattern in ("assets", "assets/**"):
+            if pattern.startswith("miniprogram/assets"):
+                errs.append("uploadExclude 不能排除 miniprogram/assets（角标会 404）")
+
+    inner = json.loads((MP / "mini.project.json").read_text("utf-8"))
+    inner_exclude = set(inner.get("uploadExclude") or [])
+    if "backend/**" not in inner_exclude:
+        errs.append("miniprogram/mini.project.json 未排除 backend/**")
+    return errs
+
+
 def check_pages() -> list[str]:
     errs = []
     app = json.loads((MP / "app.json").read_text("utf-8"))
@@ -112,6 +138,7 @@ def main() -> int:
         ("JS 语法", check_js(node)),
         ("AXML 结构", check_axml()),
         ("页面完整性", check_pages()),
+        ("上传排除规则", check_upload_exclude()),
     ]
     failed = 0
     for name, errs in groups:

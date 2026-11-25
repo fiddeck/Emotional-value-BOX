@@ -1,12 +1,13 @@
 {
   "format": 2,
-  "compileType": "mini",
-  "miniprogramRoot": "miniprogram",
   "compileOptions": {
-    "component2": true,
-    "enableNodeModuleBabelTransform": false
+    "component2": true
   },
   "developOptions": {
     "hotReload": true
-  }
+  },
+  "uploadExclude": [
+    "backend/**",
+    "mini.project.json"
+  ]
 }

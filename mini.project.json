@@ -3,5 +3,33 @@
   "miniprogramRoot": "miniprogram",
   "compileOptions": {
     "component2": true
-  }
+  },
+  "developOptions": {
+    "hotReload": true
+  },
+  "uploadExclude": [
+    ".git/**",
+    "dist/**",
+    "logs/**",
+    "tools/**",
+    "documents/**",
+    "core/**",
+    "assets/**",
+    "agent.py",
+    "agent.json",
+    "requirements.txt",
+    "build.py",
+    "README.md",
+    "link.md",
+    "description.pdf",
+    "demo录制脚本.md",
+    "cover.png",
+    "qrcode.png",
+    "Qwen.png",
+    "apikey.txt",
+    "需求.txt",
+    "提交清单.md",
+    "miniprogram/backend/**",
+    "miniprogram/mini.project.json"
+  ]
 }
