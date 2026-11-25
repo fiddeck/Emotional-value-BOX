@@ -58,10 +58,28 @@ Page({
     my.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
+  // 危机档的热线：直接交给系统拨号盘，成功时不弹任何提示（避免多一层“拨号成功”弹窗），
+  // 只有拨不出去（模拟器/无通话能力）时才把号码复制给用户。
   callHotline(e) {
     if (!tap.allow(this, 'call')) return;
-    var number = e.currentTarget.dataset.number;
-    my.makePhoneCall({ number: number });
+    var raw = e.currentTarget.dataset.number;
+    var number = String(raw || '').replace(/[^\d+]/g, '');
+    if (!number) return;
+
+    my.makePhoneCall({
+      number: number,
+      fail: function () {
+        my.setClipboard({
+          text: number,
+          success: function () {
+            my.showToast({ content: '无法直接拨号，号码已复制', type: 'none' });
+          },
+          fail: function () {
+            my.showToast({ content: '请手动拨打 ' + number, type: 'none' });
+          }
+        });
+      }
+    });
   },
 
   goBack() {
