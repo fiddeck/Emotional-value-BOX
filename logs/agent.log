@@ -356,3 +356,7 @@ ValueError: 模型 gpt-4 不在允许列表
 2026-11-26 00:31:34,698 INFO [agent.business] intent=vent prompt_len=5
 2026-11-26 00:31:34,699 WARNING [agent.business] crisis detected, switch to intervention
 2026-11-26 00:31:34,699 INFO [agent] done intent=crisis elapsed=0.06s
+2026-11-26 00:39:02,205 INFO [agent] start version=1.0.0 python=3.13.17 prompt_len=5
+2026-11-26 00:39:02,264 INFO [agent.business] intent=vent prompt_len=5
+2026-11-26 00:39:02,264 WARNING [agent.business] crisis detected, switch to intervention
+2026-11-26 00:39:02,265 INFO [agent] done intent=crisis elapsed=0.06s
