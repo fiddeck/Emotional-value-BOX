@@ -31,6 +31,10 @@ Page({
         reply = '我能做的：接住你的情绪、判断它有多重、再从本地方案库里给你抽一个小惊喜。';
       } else if (result.intent === 'query') {
         reply = '你的盲盒记录在「我的」里，点右上角返回后进去看看。';
+      } else if (result.intent === 'custom') {
+        var made = (result.customItems || [])[0];
+        reply = result.prescription.empathy +
+          (made ? '\n\n我为你定制了一条：「' + made.name + '」，可以在报告页看到。' : '');
       } else if (result.emotion.crisis) {
         reply = result.prescription.empathy;
       } else {

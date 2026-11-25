@@ -102,8 +102,20 @@ const ok = (cond, label) => {
   ok(r3.modelUsed === false, '后端失败不应标记 modelUsed');
   console.log('PASS 后端失败降级 order=' + r3.candidates.map((c) => c.id).join(','));
 
+  // ---------- 4b. 明确要求定制（离线也要有回应） ----------
+  console.log('\n== 定制请求 ==');
+  app.globalData.config.backendUrl = '';
+  requestHandler = (opt) => opt.fail({});
+  const rc = await api.analyze('让千问帮我定制一个没人想到的放松方案', {});
+  ok(rc.intent === 'custom', 'intent=' + rc.intent);
+  ok(rc.candidates.length === 3, 'candidates=' + rc.candidates.length);
+  ok(rc.candidates[0].source === 'local', '首条是本地组合: ' + rc.candidates[0].source);
+  ok((rc.customItems || []).length >= 1, 'customItems 非空');
+  console.log('PASS 离线定制 -> ' + rc.candidates[0].name);
+
   // ---------- 5. 千问自定义条目 ----------
   console.log('\n== 自定义条目 ==');
+  app.globalData.config.backendUrl = 'https://mock.local';
   requestHandler = (opt) => opt.success({ data: { ok: true, empathy: '定制共情',
     picks: [{ id: 'custom:0', reason: '模型为你想的一条' }],
     custom_items: [{ name: '深夜便利店热可可', price: 15, category: '口腹小确幸',

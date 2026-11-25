@@ -157,6 +157,9 @@ RITUALS = {
 INTENTS = (
     ("help", ("能做什么", "怎么用", "帮助", "介绍", "你是谁", "功能")),
     ("query", ("历史", "记录", "订单", "上次", "我的盲盒", "收藏")),
+    # 明确要求"定制"时优先级高于普通抽盒/推荐，否则会被当成普通倾诉
+    ("custom", ("定制", "自定义", "让ai", "让千问", "帮我设计", "专门为我",
+                "给我做一个", "帮我做一个", "想一个别人没有的")),
     ("draw", ("抽", "盲盒", "开一个", "来一个", "开盲盒")),
     ("recommend", ("推荐", "有什么", "方案", "买什么", "去哪", "建议我")),
 )
@@ -249,6 +252,37 @@ def build_pool(emo: emotion.Emotion, prompt: str, seed: Optional[int] = None,
     return pool, budget
 
 
+def _local_combo(pool: Sequence[Dict[str, Any]], emo: emotion.Emotion,
+                 seed: int) -> Optional[Dict[str, Any]]:
+    """离线时的"本地组合"：从现有方案里拼一条新的，给用户一个明确回应。
+
+    这不是模型生成，所以 source 标为 local，界面不会打 Qwen 角标。
+    """
+    candidates = [c for c in pool if c["price"] <= 200]
+    if len(candidates) < 2:
+        return None
+    rng = random.Random(seed ^ 0xC0FFEE)
+    first, second = rng.sample(candidates, 2)
+    name = f"{first['name']} + {second['name']}"[:24]
+    price = round(float(first["price"]) + float(second["price"]), 1)
+    return {
+        "id": f"local-{abs(seed) % 100000:05d}",
+        "name": name,
+        "emoji": "🎁",
+        "tier": emo.level,
+        "price": price,
+        "unit": "份",
+        "category": "本地组合",
+        "merchant": "心屿盲盒 · 本地组合",
+        "duration_min": max(first["duration_min"], second["duration_min"]),
+        "heal_score": int(round((first["heal_score"] + second["heal_score"]) / 2)),
+        "tags": ["组合", "定制"],
+        "surprise": "两件小事叠在一起，今晚就不太一样",
+        "why": "千问暂时没连上，先用本地方案给你拼了一条；接上模型后它会真的为你写一条。",
+        "source": "local",
+    }
+
+
 def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
                         extra: Sequence[Dict[str, Any]] = (),
                         limit: int = MARKET_SIZE) -> Tuple[List[Dict[str, Any]], str]:
@@ -294,7 +328,8 @@ def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
 
 
 def _ask_model(prompt: str, emo: emotion.Emotion, pool: Sequence[Dict[str, Any]],
-               budget: Optional[int], deadline: Optional[float]
+               budget: Optional[int], deadline: Optional[float],
+               custom_mode: bool = False
                ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """调用千问模型；任何失败都降级为规则模板，不阻塞业务。"""
     started = time.monotonic()
@@ -305,7 +340,10 @@ def _ask_model(prompt: str, emo: emotion.Emotion, pool: Sequence[Dict[str, Any]]
             f"本地初判：主情绪={emo.label}，等级={emo.level_name}，"
             f"强度={emo.intensity}，预算={'不限' if budget is None else str(budget) + ' 元'}\n"
             f"候选方案（只能从中选，id 必须原样使用）：\n"
-            f"{json.dumps(compact, ensure_ascii=False, separators=(',', ':'))}")
+            f"{json.dumps(compact, ensure_ascii=False, separators=(',', ':'))}"
+            + ("\n用户明确要求你**定制**一条别处没有的方案："
+               "custom_items 必须返回 1-2 条，并在 picks 里用 custom:0 引用它。" 
+               if custom_mode else ""))
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user}]
 
@@ -432,8 +470,9 @@ def handle(prompt: str, *, deadline: Optional[float] = None,
         emo.reason += f"；用户显式指定等级为{hint}"
 
     seed = blindbox.seed_for(prompt, draw_index)
+    custom_mode = intent == "custom"
     pool, budget = build_pool(emo, prompt, seed=seed)
-    data, meta = _ask_model(prompt, emo, pool, budget, deadline)
+    data, meta = _ask_model(prompt, emo, pool, budget, deadline, custom_mode=custom_mode)
 
     # 融合模型判断与规则判断
     if data:
@@ -457,12 +496,27 @@ def handle(prompt: str, *, deadline: Optional[float] = None,
         item = known.get(name)
         aligned.append(custom_store.brief(item) if item else None)
     custom_briefs = [c for c in aligned if c]
+
+    # 用户明确要定制但模型没给（离线/模型没听话）：用本地组合兜底，保证有回应
+    if custom_mode and not custom_briefs:
+        combo = _local_combo(pool, emo, seed)
+        if combo:
+            custom_briefs = [combo]
+            aligned = [combo]
+            LOG.info("custom fallback: local combo %s", combo["name"])
+
     if added:
         pool = list(pool) + [custom_store.brief(x) for x in added]
         LOG.info("custom items added: %s", [c["name"] for c in added])
 
     candidates, picks_source = _resolve_candidates(data.get("picks"), pool,
                                                    extra=aligned)
+
+    # 定制请求：把定制条目顶到第一位（模型可能仍然挑了预设方案）
+    if custom_mode and custom_briefs:
+        top = custom_briefs[0]
+        if all(c["id"] != top["id"] for c in candidates):
+            candidates = [top] + candidates[:MARKET_SIZE - 1]
     if picks_source == "model":
         LOG.info("model picks=%s", [c["id"] for c in candidates])
     else:

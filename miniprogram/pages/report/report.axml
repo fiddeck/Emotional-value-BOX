@@ -48,6 +48,7 @@
         <view class="title-row">
           <text class="option-name">{{item.name}}</text>
           <image a:if="{{item.source === 'qwen'}}" class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+          <text a:if="{{item.source === 'local'}}" class="local-tag">本地组合</text>
         </view>
         <view a:if="{{item.reason}}" class="option-reason">{{item.reason}}</view>
         <view a:else class="option-tags">{{item.category}} · 疗愈指数 {{item.heal_score}}</view>

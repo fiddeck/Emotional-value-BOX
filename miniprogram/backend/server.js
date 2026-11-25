@@ -106,8 +106,17 @@ async function callModel(payload) {
         ? '不限' : payload.budget + ' 元') + '\n' +
       '候选方案（只能从中选，id 必须原样使用）：\n' + JSON.stringify(compact) + '\n' +
       '排除 id（换一批时尽量避开）：' + JSON.stringify(payload.exclude || []) + '\n' +
-      '换一批序号：' + (payload.nonce || 0) }
+      '换一批序号：' + (payload.nonce || 0) +
+      (payload.intent === 'custom'
+        ? '\n用户明确要求你定制一条别处没有的方案：custom_items 必须返回 1-2 条，并在 picks 中用 custom:0 引用它。'
+        : '') }
   ];
+
+  // 允许请求指定模型（仍走白名单），否则用环境变量 MODEL
+  const requested = payload && payload.model;
+  const useModel = ALLOWED_MODELS.has(requested)
+    ? requested
+    : (ALLOWED_MODELS.has(MODEL) ? MODEL : 'qwen3.6-flash');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
@@ -118,7 +127,7 @@ async function callModel(payload) {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       signal: controller.signal,
       body: JSON.stringify({
-        model: ALLOWED_MODELS.has(MODEL) ? MODEL : 'qwen3.6-flash',
+        model: useModel,
         messages,
         temperature: 0.6,
         max_tokens: 600

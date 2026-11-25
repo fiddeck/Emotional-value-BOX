@@ -7,6 +7,7 @@
     <view class="title-row name-row">
       <text class="name">{{item.name}}</text>
       <image a:if="{{item.source === 'qwen'}}" class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+      <text a:if="{{item.source === 'local'}}" class="local-tag">本地组合</text>
     </view>
     <view class="tags">
       <text a:for="{{item.tags}}" a:key="*this" class="tag">{{item}}</text>

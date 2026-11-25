@@ -16,6 +16,7 @@
       <view class="title-row reveal-name-row">
         <text class="reveal-name">{{picked.item.name}}</text>
         <image a:if="{{picked.item.source === 'qwen'}}" class="qwen-badge" src="/assets/qwen.png" mode="aspectFit" />
+        <text a:if="{{picked.item.source === 'local'}}" class="local-tag">本地组合</text>
       </view>
       <view class="reveal-price">¥{{picked.item.price}}</view>
       <view class="reveal-tier">{{picked.tierName}} · 疗愈指数 {{picked.item.heal_score}}</view>

@@ -86,6 +86,8 @@
   <tr><td>我的盲盒</td><td>本地记录抽过的方案；<strong>「为情绪花的钱」只统计点过「去下单」的方案</strong>（抽盒不计钱，同一方案重复点击不会重复计入）；
   收藏可点击展开查看具体条目并逐条移除；昵称可编辑，头像默认「你」；「撑过 N 个夜晚」按注册时间推算，清空数据后归 0。</td></tr>
   <tr><td>千问定制</td><td>当预设方案都不合适时，千问可以现场为你想一条（名称/价格/分类/理由），<strong>自动保存在本地，最多 30 条</strong>，下次分析时参与候选；可在「我的」里查看与删除。凡由千问生成或挑选的内容，标题后都会带一个 <strong>Qwen 角标</strong>（<code>assets/qwen.png</code>）。</td></tr>
+  <tr><td>定制请求</td><td>用户直接说"让千问帮我定制一个方案"时不会被当成普通倾诉：会强制模型产出定制条目并置顶；
+  模型不可用时用<strong>本地组合</strong>兜底（把两条现有方案拼成一条，标注"本地组合"，不打 Qwen 角标），保证一定有回应。</td></tr>
   <tr><td>危机干预</td><td>识别高风险表达，展示热线与求助步骤，可一键拨号。</td></tr>
 </table>
 
@@ -181,7 +183,9 @@ python agent.py --selfcheck</pre>
       <li><code>utils/emotion.js</code> 与检测入口共用同一份词表（<code>data.js</code> 由 Python 生成）。</li>
       <li>业务判断全在本地完成，<strong>没有后端也能完整玩</strong>。</li>
       <li>可选的 <code>backend/</code> 只做模型代理，小程序端不接触 API Key。</li>
-      <li><code>config.js</code> 的 <code>DEFAULT_BACKEND_URL</code> 填好后，用户打开即用千问，无需任何设置。</li>
+      <li><code>config.js</code> 的 <code>DEFAULT_BACKEND_URL</code> 填好后，用户打开即用千问，无需任何设置；
+      界面里不提供地址或 API Key 输入框（Key 只在后端环境变量里）。</li>
+      <li>开发调试：连点「我的」页版本号 7 次，打开隐藏面板临时改后端与模型。</li>
     </ul>
   </div>
   <div>

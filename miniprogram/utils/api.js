@@ -35,8 +35,40 @@ function levelHint(prompt) {
 function classify(prompt) {
   if (/能做什么|怎么用|帮助|介绍|你是谁|功能/.test(prompt)) return 'help';
   if (/历史|记录|订单|上次|我的盲盒|收藏/.test(prompt)) return 'query';
+  // 明确要求"定制"优先于普通抽盒/推荐
+  if (/定制|自定义|让ai|让千问|帮我设计|专门为我|给我做一个|帮我做一个/.test(prompt)) {
+    return 'custom';
+  }
   if (!/抽泣|抽空/.test(prompt) && /抽|盲盒|开一个|来一个/.test(prompt)) return 'draw';
   return 'vent';
+}
+
+// 离线时的"本地组合"：从现有方案里拼一条，保证定制请求也有回应
+function localCombo(pool, levelName, seed) {
+  var usable = pool.filter(function (c) { return c.price <= 200; });
+  if (usable.length < 2) return null;
+  var rand = sel.rngFrom(seed ^ 0xC0FFEE);
+  var i = Math.floor(rand() * usable.length);
+  var j = Math.floor(rand() * (usable.length - 1));
+  if (j >= i) j += 1;
+  var a = usable[i];
+  var b = usable[j];
+  return {
+    id: 'local-' + (seed % 100000),
+    name: (a.name + ' + ' + b.name).slice(0, 24),
+    emoji: '🎁',
+    tier: a.tier,
+    price: Math.round((a.price + b.price) * 10) / 10,
+    unit: '份',
+    category: '本地组合',
+    merchant: '心屿盲盒 · 本地组合',
+    duration_min: Math.max(a.duration_min, b.duration_min),
+    heal_score: Math.round((a.heal_score + b.heal_score) / 2),
+    tags: ['组合', '定制'],
+    surprise: '两件小事叠在一起，今晚就不太一样',
+    why: '千问暂时没连上，先用本地方案给你拼了一条；接上模型后它会真的为你写一条。',
+    source: 'local'
+  };
 }
 
 // 校验模型给的 picks：id 必须在池内、去重、理由长度合理，不足用规则顺序补齐
@@ -151,7 +183,7 @@ function analyzeLocal(prompt, opts) {
   if (emo.crisis) empathy = C.CRISIS_REPLY;
 
   return {
-    intent: 'vent',
+    intent: intent === 'custom' ? 'custom' : 'vent',
     prompt: prompt,
     emotion: emo,
     budget: budget,
@@ -167,6 +199,7 @@ function analyzeLocal(prompt, opts) {
     support: emo.crisis ? { hotlines: C.HOTLINES, note: '这一档不做消费推荐，先确保你的安全。' } : null,
     exclude: exclude,
     nonce: opts.nonce || 0,
+    seed: seed,
     modelBonus: '',
     degraded: false,
     modelUsed: false,
@@ -198,7 +231,9 @@ function decide(result) {
         budget: result.budget,
         candidates: compact,
         exclude: result.exclude || [],
-        nonce: result.nonce || 0
+        nonce: result.nonce || 0,
+        intent: result.intent,
+        model: (app.globalData.config && app.globalData.config.model) || 'qwen3.6-flash'
       },
       timeout: 35000,   // 千问首包偶发 20s+，给足时间；超时则自动降级，生成时间有点紧QwQ
       success: function (res) {
@@ -234,10 +269,25 @@ function decide(result) {
 
 function analyze(prompt, opts) {
   var local = analyzeLocal(prompt, opts);
-  if (local.intent !== 'vent' || (local.emotion && local.emotion.crisis)) {
+  if (local.emotion && local.emotion.crisis) return Promise.resolve(local);
+  if (local.intent !== 'vent' && local.intent !== 'custom') {
     return Promise.resolve(local);
   }
-  return decide(local);
+
+  return decide(local).then(function (r) {
+    // 定制请求：模型没给出条目（离线/没听话）时，用本地组合保证有回应
+    if (r.intent === 'custom' && !(r.customItems && r.customItems.length)) {
+      var combo = localCombo(r.pool, r.emotion.levelName, r.seed || Date.now() % 99991);
+      if (combo) {
+        r.candidates = [combo].concat(r.candidates).slice(0, 3);
+        r.customItems = [combo];
+        r.notice = '千问暂未连接，这条是本地组合方案。';
+      }
+    }
+    var app = getApp();
+    if (app && app.globalData) app.globalData.lastCandidates = r.candidates;
+    return r;
+  });
 }
 
 function drawBox(result) {

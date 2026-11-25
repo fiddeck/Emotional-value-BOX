@@ -25,5 +25,7 @@ node server.js          # 默认监听 :8787
 
 ## 部署
 
-任意支持 Node 18+ 的容器 / 函数计算均可。部署后在「我的 → 模型后端」里填入地址
-（如 `https://your-domain.com`），小程序即切换为模型模式。
+任意支持 Node 18+ 的容器 / 函数计算均可。部署后把地址写进 `miniprogram/config.js` 的
+`DEFAULT_BACKEND_URL`（如 `https://your-domain.com`）再打包，小程序即切换为模型模式。
+
+**用户端不提供任何地址或密钥输入框**；真机联调时连点「我的」页版本号 7 次，可打开隐藏的开发者面板。

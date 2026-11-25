@@ -7,8 +7,10 @@ App({
     analysis: null,      // 最近一次情绪分析结果（跨页面传递）
     profile: null,       // 本地用户偏好
     config: {
-      // 优先级：用户在「我的」里填的地址 > config.js 里的默认地址 > 空（离线规则模式）
-      backendUrl: config.DEFAULT_BACKEND_URL || ''
+      // 线上以 config.js 为准，用户端不暴露任何服务地址/密钥
+      backendUrl: config.DEFAULT_BACKEND_URL || '',
+      model: config.MODEL || 'qwen3.6-flash',
+      debug: !!config.DEBUG
     }
   },
 
@@ -24,14 +26,29 @@ App({
     // 首次启动记录注册时间，用于「已经撑过 N 个夜晚」
     profile.ensureRegistered();
 
-    // 用户手动填过的后端地址优先
-    var savedUrl = null;
+    // 仅开发模式（config.DEBUG 或连点版本号开启过）才用本地地址覆盖 config.js
+    var devFlag = false;
     try {
-      savedUrl = my.getStorageSync({ key: 'backendUrl' }).data;
+      devFlag = !!my.getStorageSync({ key: 'devMode' }).data;
     } catch (e) {
-      savedUrl = null;
+      devFlag = false;
     }
-    if (savedUrl) this.globalData.config.backendUrl = savedUrl;
+    if (this.globalData.config.debug || devFlag) {
+      var savedUrl = null;
+      try {
+        savedUrl = my.getStorageSync({ key: 'backendUrl' }).data;
+      } catch (e) {
+        savedUrl = null;
+      }
+      if (savedUrl) this.globalData.config.backendUrl = savedUrl;
+      var savedModel = null;
+      try {
+        savedModel = my.getStorageSync({ key: 'model' }).data;
+      } catch (e) {
+        savedModel = null;
+      }
+      if (savedModel) this.globalData.config.model = savedModel;
+    }
   },
 
   saveProfile(profile) {

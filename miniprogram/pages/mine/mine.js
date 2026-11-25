@@ -2,6 +2,12 @@ var store = require('../../utils/store.js');
 var profile = require('../../utils/profile.js');
 var custom = require('../../utils/custom.js');
 var tap = require('../../utils/tap.js');
+var appConfig = require('../../config.js');
+
+var MODELS = [
+  'qwen3.6-flash', 'qwen3.6-plus', 'qwen3.7-plus',
+  'qwen3.7-max', 'deepseek-v4-flash', 'deepseek-v4-pro'
+];
 
 Page({
   data: {
@@ -18,18 +24,26 @@ Page({
     editingName: false,
     nameDraft: '',
     backendUrl: '',
-    editingBackend: false
+    model: 'qwen3.6-flash',
+    models: MODELS,
+    devMode: false,
+    devTaps: 0,
+    version: appConfig.VERSION || '1.0.0'
   },
 
   onShow() {
     this.refresh();
-    var app = getApp();
-    var cfg = app.globalData.config || {};
-    this.setData({ backendUrl: cfg.backendUrl || '' });
+    var cfg = getApp().globalData.config || {};
+    this.setData({
+      backendUrl: cfg.backendUrl || '',
+      model: cfg.model || 'qwen3.6-flash',
+      devMode: !!cfg.debug || this.data.devMode
+    });
   },
 
   refresh() {
     var p = profile.load();
+    var n = profile.nights();
     this.setData({
       stats: store.stats(),
       history: store.history(),
@@ -38,11 +52,53 @@ Page({
       nickname: p.nickname,
       avatarText: p.avatarText,
       avatarUrl: p.avatarUrl,
-      nights: profile.nights(),
-      slogan: profile.nights() > 0
-        ? '你已经好好撑过了 ' + profile.nights() + ' 个夜晚'
-        : '从今天开始，慢慢来'
+      nights: n,
+      slogan: n > 0 ? '你已经好好撑过了 ' + n + ' 个夜晚' : '从今天开始，慢慢来'
     });
+  },
+
+  // ---------- 隐藏的开发者入口：连点版本号 7 次 ----------
+  onVersionTap() {
+    var now = Date.now();
+    var count = this.data.devTaps || 0;
+    if (now - (this.data.lastDevTap || 0) > 3000) count = 0;
+    count += 1;
+    if (count >= 7) {
+      this.setData({ devMode: !this.data.devMode, devTaps: 0, lastDevTap: now });
+      store.write('devMode', this.data.devMode);   // 记住开关，方便真机重复联调
+      my.showToast({
+        content: this.data.devMode ? '开发者设置已开启' : '开发者设置已关闭',
+        type: 'none'
+      });
+      return;
+    }
+    this.setData({ devTaps: count, lastDevTap: now });
+  },
+
+  onModelTap(e) {
+    var model = e.currentTarget.dataset.model;
+    this.setData({ model: model });
+    getApp().globalData.config.model = model;
+  },
+
+  exitDevMode() {
+    this.setData({ devMode: false });
+  },
+
+  onUrlInput(e) {
+    this.setData({ backendUrl: e.detail.value });
+  },
+
+  saveUrl() {
+    if (!tap.allow(this, 'saveUrl')) return;
+    var url = (this.data.backendUrl || '').trim();
+    var app = getApp();
+    app.globalData.config.backendUrl = url;
+    app.globalData.config.model = this.data.model;
+    // 只在开发者面板里保存，普通用户不会经过这里
+    store.write('backendUrl', url);
+    store.write('model', this.data.model);
+    my.showToast({ content: url ? '已连接千问后端' : '已切回离线模式', type: 'none' });
   },
 
   // ---------- 昵称 ----------
@@ -117,24 +173,6 @@ Page({
     my.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
-  // ---------- 后端 ----------
-  onUrlInput(e) {
-    this.setData({ backendUrl: e.detail.value });
-  },
-
-  saveUrl() {
-    if (!tap.allow(this, 'saveUrl')) return;
-    var url = (this.data.backendUrl || '').trim();
-    getApp().globalData.config.backendUrl = url;
-    store.write('backendUrl', url);
-    this.setData({ editingBackend: false });
-    my.showToast({ content: url ? '已连接千问后端' : '已切回离线模式', type: 'none' });
-  },
-
-  toggleEdit() {
-    this.setData({ editingBackend: !this.data.editingBackend });
-  },
-
   clearData() {
     if (!tap.allow(this, 'clear')) return;
     var self = this;
@@ -148,10 +186,8 @@ Page({
         store.write('history', []);
         store.write('favorites', []);
         store.clearOrders();
-        profile.resetRegistration();      // 陪伴天数归 0，从今天重新算
+        profile.resetRegistration();
         self.setData({ nights: 0, slogan: '从今天开始，慢慢来' });
-        // 不清空千问定制库：那是攒下来的个人方案，清掉可惜
-
         self.refresh();
       }
     });

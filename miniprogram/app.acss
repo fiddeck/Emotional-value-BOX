@@ -66,3 +66,14 @@ page {
   flex: none;
   align-self: center;
 }
+
+/* 离线时的本地组合方案，不是千问生成，单独标一下 */
+.local-tag {
+  margin-left: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #F2F0FF;
+  color: #8A85A6;
+  font-size: 20rpx;
+  flex: none;
+}

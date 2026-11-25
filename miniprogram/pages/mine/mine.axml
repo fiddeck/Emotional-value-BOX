@@ -20,6 +20,7 @@
   </view>
 
   <view class="sync-row" onTap="syncAlipay">使用支付宝昵称与头像 ›</view>
+  <view a:if="{{backendUrl}}" class="model-status">千问已连接 · {{model}}</view>
 
   <view class="stats">
     <view class="stat">
@@ -77,25 +78,35 @@
     <view class="record-price">¥{{item.price}}</view>
   </view>
 
-  <view class="block-title">模型后端</view>
-  <view class="card backend">
-    <view a:if="{{!editingBackend}}">
-      <view class="backend-state">{{backendUrl ? backendUrl : '未配置 · 当前为离线规则模式'}}</view>
-      <view class="backend-toggle" onTap="toggleEdit">修改</view>
-    </view>
-    <view a:else>
-      <input class="backend-input" value="{{backendUrl}}" placeholder="https://your-backend.example.com" placeholder-class="ph" onInput="onUrlInput" />
-      <view class="backend-actions">
-        <view class="mini-btn" onTap="saveUrl">保存</view>
-        <view class="mini-btn mini-btn--ghost" onTap="toggleEdit">取消</view>
-      </view>
-    </view>
-  </view>
-
   <view class="card about">
     <view class="about-title">关于心屿盲盒</view>
     <view class="about-text">规则先按情绪等级与预算筛出候选，千问再从里面挑 3 个并说明理由；都不合适时，它会为你想一条新的。</view>
-    <view class="about-text">版本 1.0.0 · 演示环境不产生真实交易</view>
+    <view class="about-text">演示环境不产生真实交易。</view>
+    <view class="version" onTap="onVersionTap">版本 {{version}}</view>
+  </view>
+
+  <!-- 开发者面板：连点版本号 7 次才出现，普通用户看不到，也不提供填 Key 的地方 -->
+  <view a:if="{{devMode}}" class="card backend">
+    <view class="dev-title">开发者设置 · 仅本机生效</view>
+
+    <view class="dev-row">
+      <text class="dev-label">模型</text>
+      <view class="dev-chips">
+        <view a:for="{{models}}" a:key="*this" class="dev-chip {{model === item ? 'dev-chip--on' : ''}}" onTap="onModelTap" data-model="{{item}}">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="dev-row">
+      <text class="dev-label">后端</text>
+      <input class="backend-input" value="{{backendUrl}}" placeholder="https://your-backend.example.com" placeholder-class="ph" onInput="onUrlInput" />
+    </view>
+
+    <view class="backend-actions">
+      <view class="mini-btn" onTap="saveUrl">保存并生效</view>
+      <view class="mini-btn mini-btn--ghost" onTap="exitDevMode">退出</view>
+    </view>
+
+    <view class="dev-tip">API Key 只放在后端的环境变量里；小程序端永远不需要、也不应该填 Key。</view>
   </view>
 
   <view class="danger" onTap="clearData">清空本地记录</view>

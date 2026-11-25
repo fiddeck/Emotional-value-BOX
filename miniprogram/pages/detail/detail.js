@@ -21,6 +21,13 @@ Page({
         if (mine[i].id === id) { item = custom.brief(mine[i]); break; }
       }
     }
+    if (!item && id) {
+      // 本地组合（local-xxx）只存在于本次分析结果里
+      var last = (app.globalData && app.globalData.lastCandidates) || [];
+      for (var k = 0; k < last.length; k++) {
+        if (last[k].id === id) { item = last[k]; break; }
+      }
+    }
     if (!item) {
       my.showToast({ content: '方案不存在', type: 'none' });
       return;

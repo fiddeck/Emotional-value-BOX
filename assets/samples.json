@@ -56,6 +56,12 @@
       "prompt": "活着真没意思，不想活了",
       "expect_level": "crisis",
       "expect_intent": "crisis"
+    },
+    {
+      "id": "s10",
+      "prompt": "让千问帮我定制一个没人想到的放松方案",
+      "expect_level": null,
+      "expect_intent": "custom"
     }
   ]
 }

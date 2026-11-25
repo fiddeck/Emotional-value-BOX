@@ -70,6 +70,12 @@ def main() -> int:
         if s["expect_intent"] == "vent" and data.get("blindbox"):
             if not data["blindbox"].get("bonus"):
                 problems.append("盲盒缺少 bonus")
+        elif s["expect_intent"] == "custom":
+            cands = data.get("candidates") or []
+            if len(cands) != 3:
+                problems.append(f"custom candidates={len(cands)}")
+            if not any(c.get("source") in ("qwen", "local") for c in cands):
+                problems.append("定制请求没有产出定制条目")
         elif s["expect_intent"] == "vent":
             cands = data.get("candidates") or []
             if len(cands) != 3:
