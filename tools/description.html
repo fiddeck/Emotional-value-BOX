@@ -46,7 +46,7 @@
   <div class="kicker">支付宝小程序 · 千问 AI 平台</div>
   <h1>心屿盲盒</h1>
   <div class="sub">情绪价值消费盲盒 —— 先接住情绪，再给一个小惊喜</div>
-  <div class="meta">版本 1.0.0 · 提交形态：支付宝智能体小程序 + 独立功能检测入口（agent.py）</div>
+  <div class="meta">版本 0.0.1 · 已上架支付宝小程序 · 附独立功能检测入口（agent.py）</div>
 </div>
 
 <h2>一、应用场景</h2>
@@ -96,7 +96,7 @@
 
 <h2>三、使用方式</h2>
 <ol>
-  <li>用支付宝扫描体验版二维码（见 <code>link.md</code>），或在支付宝搜索小程序名称进入。</li>
+  <li>打开支付宝扫一扫扫描线上版本小程序码（见 <code>link.md</code> 与 <code>qrcode.png</code>），或在支付宝搜索「心屿盲盒」直接进入——已上架版本对所有人开放，无需体验成员权限。</li>
   <li>首页输入此刻的心情，或点一个情绪标签；选择今晚愿意花的钱（不花钱 / 50 以内 / 150 以内 / 都可以）。</li>
   <li>进入对话页：规则先判定等级，千问模型读取你的原话与候选池，写出共情回应并挑出 3 个方案（这一步就是模型真正参与的地方）。</li>
   <li>报告页查看情绪等级、共情话术、三步小仪式与 3 个候选方案——每个方案下面那句紫色理由，是模型针对你这句倾诉写的。</li>
@@ -129,7 +129,7 @@
 <h3>检测命令</h3>
 <pre># 版本（必须与 agent.json 的 version 一致，退出码 0）
 python agent.py --version
-# 1.0.0
+# 0.0.1
 
 # 业务处理：自然语言指令
 python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
@@ -204,7 +204,7 @@ python agent.py --selfcheck</pre>
 
 <h3>目录结构</h3>
 <pre>agent.zip
-├── agent.json            # {"runtime":"python","version":"1.0.0"}
+├── agent.json            # {"runtime":"python","version":"0.0.1"}
 ├── agent.py              # 唯一检测主入口（--prompt / --version）
 ├── requirements.txt      # 依赖声明（纯标准库）
 ├── core/                 # 业务内核：emotion / catalog / blindbox / llm / business
@@ -232,7 +232,7 @@ python agent.py --selfcheck</pre>
 </ul>
 
 <h2>七、版本</h2>
-<p>1.0.0 —— 首个完整版本：情绪引擎、方案库（59 个方案 / 4 档）、千问选品与个性化理由、盲盒抽取、情绪处方、危机干预、6 页小程序、独立检测入口。</p>
+<p>0.0.1 —— 首个上架版本：情绪引擎、方案库（59 个方案 / 4 档）、千问选品与个性化理由、盲盒抽取、情绪处方、危机干预、6 页小程序、独立检测入口；已通过审核并在支付宝上架。</p>
 
 <div class="foot">
 心屿盲盒 · 情绪价值消费盲盒 · 支付宝小程序 + 千问 AI 平台模型<br/>

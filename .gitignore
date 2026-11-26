@@ -1,2 +1,7 @@
 dist/
 demo.mp4
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+node_modules/

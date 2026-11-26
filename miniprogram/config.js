@@ -16,5 +16,5 @@ module.exports = {
   ENABLE_ALIPAY_PROFILE: false,
 
   APP_NAME: '心屿盲盒',
-  VERSION: '1.0.0'
+  VERSION: '0.0.1'
 };

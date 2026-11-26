@@ -3,11 +3,13 @@
 支付宝智能体小程序 + 千问 AI 平台模型。用户倾诉情绪 → 系统判断等级 → 从本地库挑 3 个消费方案 →
 抽一个盲盒 → 给出今晚能做的三步小仪式。高风险表达直接切危机干预，不做消费推荐。
 
+> **发布状态**：已在支付宝上架，线上版本 **0.0.1**；扫码/搜索入口见 [link.md](link.md) 与 `qrcode.png`。
+
 ## 目录
 
 ```
 agent.zip
-├── agent.json            # {"runtime":"python","version":"1.0.0"}
+├── agent.json            # {"runtime":"python","version":"0.0.1"}
 ├── agent.py              # 独立功能检测主入口（--prompt / --version）
 ├── requirements.txt      # 依赖声明（纯标准库）
 ├── core/                 # 业务内核
