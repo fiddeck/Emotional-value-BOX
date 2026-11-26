@@ -42,3 +42,4 @@
 .actions { margin-top: 40rpx; }
 .actions .btn { margin-bottom: 20rpx; }
 .collect { margin-top: 32rpx; font-size: 26rpx; color: #6C5CE7; }
+.share-row { margin-top: 32rpx; font-size: 26rpx; color: #8A85A6; }

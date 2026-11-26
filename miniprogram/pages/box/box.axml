@@ -47,5 +47,6 @@
     <view class="btn btn--ghost" onTap="onAgain">再抽一个</view>
   </view>
 
+  <view a:if="{{status === 'opened'}}" class="share-row" onTap="onShare">分享这个盲盒</view>
   <view class="collect" onTap="goMine">我的盲盒 ›</view>
 </view>

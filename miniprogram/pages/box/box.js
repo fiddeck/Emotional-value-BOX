@@ -44,6 +44,25 @@ Page({
     my.navigateTo({ url: '/pages/detail/detail?id=' + p.item.id });
   },
 
+  onShare() {
+    if (!tap.allow(this, 'share')) return;
+    if (typeof my.showSharePanel !== 'function') {
+      my.showToast({ content: '当前版本不支持分享', type: 'none' });
+      return;
+    }
+    my.showSharePanel();
+  },
+
+  // 分享面板的卡片内容（my.showSharePanel 会读这个函数）
+  onShareAppMessage() {
+    var p = this.data.picked;
+    return {
+      title: p ? '我抽到了「' + p.item.name + '」' : '心屿盲盒 · 先接住情绪，再给一个小惊喜',
+      desc: '情绪价值消费盲盒，抽一个今晚的小惊喜',
+      path: '/pages/index/index'
+    };
+  },
+
   goMine() {
     if (!tap.allow(this, 'mine')) return;
     my.navigateTo({ url: '/pages/mine/mine' });

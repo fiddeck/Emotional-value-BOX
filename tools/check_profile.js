@@ -66,5 +66,46 @@ const t1 = profile.resetRegistration();
 check(t1 >= t0, '重置后注册时间更新');
 check(profile.nights(t1) === 0, '重置后归 0');
 
-console.log(failed === 0 ? '\nALL PASS' : '\n' + failed + ' failed');
-process.exit(failed === 0 ? 0 : 1);
+// ---------- 支付宝会员信息解析（兼容多种返回形态） ----------
+const ex = profile._extract;
+check(JSON.stringify(ex({ response: JSON.stringify({ nickName: '阿屿', avatar: 'https://a/1.png' }) })) ===
+      JSON.stringify({ nickname: '阿屿', avatarUrl: 'https://a/1.png' }), '字符串 response 可解析');
+check(JSON.stringify(ex({ response: { nickName: '小屿', avatarUrl: 'https://a/2.png' } })) ===
+      JSON.stringify({ nickname: '小屿', avatarUrl: 'https://a/2.png' }), '对象 response 可解析');
+check(ex({ userInfo: { nickname: '屿屿', headImgUrl: 'https://a/3.png' } }).avatarUrl === 'https://a/3.png',
+      '顶层 userInfo 可解析');
+check(ex({ response: { data: { nick_name: '兜底', avatar_url: 'https://a/4.png' } } }).nickname === '兜底',
+      '嵌套 data + 下划线字段可解析');
+check(ex({ response: '{}' }) === null, '空对象返回 null');
+check(ex(null) === null, 'null 输入返回 null');
+
+// ---------- syncFromAlipay 端到端 ----------
+const withApi = (name, impl) => {
+  global.my.getOpenUserInfo = undefined;
+  global.my.getAuthUserInfo = undefined;
+  if (impl) global.my[name] = impl;
+};
+
+(async () => {
+  withApi('getOpenUserInfo', (opt) => opt.success({
+    response: JSON.stringify({ nickName: '支付宝用户', avatar: 'https://a/5.png' })
+  }));
+  const s1 = await profile.syncFromAlipay();
+  check(s1 && s1.nickname === '支付宝用户' && s1.avatarUrl === 'https://a/5.png', 'getOpenUserInfo 成功写入资料');
+
+  withApi('getOpenUserInfo', (opt) => opt.fail({ error: 1 }));
+  const before = profile.load();
+  const s2 = await profile.syncFromAlipay();
+  check(s2 === null && profile.load().nickname === before.nickname, '用户拒绝授权时保持原资料');
+
+  withApi('getAuthUserInfo', (opt) => opt.success({ userInfo: { nickName: '旧接口', avatar: 'https://a/6.png' } }));
+  const s3 = await profile.syncFromAlipay();
+  check(s3 && s3.nickname === '旧接口', '无 getOpenUserInfo 时退回 getAuthUserInfo');
+
+  withApi(null, null);
+  const s4 = await profile.syncFromAlipay();
+  check(s4 === null, '两个接口都没有时安全返回 null');
+
+  console.log(failed === 0 ? '\nALL PASS' : '\n' + failed + ' failed');
+  process.exit(failed === 0 ? 0 : 1);
+})();
