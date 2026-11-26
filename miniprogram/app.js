@@ -10,7 +10,8 @@ App({
       // 线上以 config.js 为准，用户端不暴露任何服务地址/密钥
       backendUrl: config.DEFAULT_BACKEND_URL || '',
       model: config.MODEL || 'qwen3.6-flash',
-      debug: !!config.DEBUG
+      debug: !!config.DEBUG,
+      enableAlipayProfile: !!config.ENABLE_ALIPAY_PROFILE
     }
   },
 

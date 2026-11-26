@@ -28,6 +28,7 @@ Page({
     models: MODELS,
     devMode: false,
     devTaps: 0,
+    enableAlipayProfile: false,
     version: appConfig.VERSION || '1.0.0'
   },
 
@@ -37,7 +38,8 @@ Page({
     this.setData({
       backendUrl: cfg.backendUrl || '',
       model: cfg.model || 'qwen3.6-flash',
-      devMode: !!cfg.debug || this.data.devMode
+      devMode: !!cfg.debug || this.data.devMode,
+      enableAlipayProfile: !!cfg.enableAlipayProfile
     });
   },
 

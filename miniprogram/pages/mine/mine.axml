@@ -19,7 +19,7 @@
     </view>
   </view>
 
-  <view class="sync-row" onTap="syncAlipay">使用支付宝昵称与头像 ›</view>
+  <view a:if="{{enableAlipayProfile}}" class="sync-row" onTap="syncAlipay">使用支付宝昵称与头像 ›</view>
   <view a:if="{{backendUrl}}" class="model-status">千问已连接 · {{model}}</view>
 
   <view class="stats">

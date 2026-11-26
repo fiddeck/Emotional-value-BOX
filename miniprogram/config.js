@@ -10,6 +10,11 @@ module.exports = {
   // 开发模式：true 时「我的」页会出现隐藏的后端调试面板（用户看不到）
   DEBUG: false,
 
+  // 支付宝会员信息（头像/昵称）入口。
+  // 注意：该能力只对企业支付宝账号开放申请，个人账号会被「禁止申请」；
+  // 个人主体请保持 false，用户用本地昵称即可。
+  ENABLE_ALIPAY_PROFILE: false,
+
   APP_NAME: '心屿盲盒',
   VERSION: '1.0.0'
 };
