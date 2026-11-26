@@ -7,7 +7,7 @@
 - agent.zip 根目录必须有 agent.json / agent.py / requirements.txt / miniprogram/app.json；
 - 压缩包内不得出现绝对路径、__pycache__、logs、tools；
 - agent.zip <= 100 MB，product.zip <= 200 MB；
-- product.zip 根目录的五个交付件齐全（demo.mp4 缺失只告警，方便先打包）。
+- product.zip 根目录的五个交付件齐全（agent.zip/link.md/description.pdf/demo.mp4/cover.png）。
 """
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ DIST = ROOT / "dist"
 
 AGENT_FILES = ["agent.json", "agent.py", "requirements.txt", "README.md"]
 AGENT_DIRS = ["core", "assets", "miniprogram"]
-PRODUCT_FILES = ["link.md", "description.pdf", "cover.png"]
-PRODUCT_OPTIONAL = ["demo.mp4", "qrcode.png"]
+PRODUCT_FILES = ["link.md", "description.pdf", "demo.mp4", "cover.png"]
+PRODUCT_OPTIONAL = ["qrcode.png"]          # link.md 里引用了二维码图片，随包附带
 
 EXCLUDE_DIRS = {"__pycache__", ".git", "logs", "dist", "node_modules", ".idea", ".vscode"}
 EXCLUDE_SUFFIX = {".pyc", ".pyo", ".DS_Store", ".swp"}
@@ -94,17 +94,23 @@ def main() -> int:
         problems.append(f"product.zip 缺少交付件: {', '.join(missing)}")
     for f in PRODUCT_OPTIONAL:
         if not (ROOT / f).exists():
-            print(f"[warn] 缺少 {f}（作品演示视频需用体验版录制后放入）")
+            print(f"[warn] 缺少可选文件 {f}")
 
+    # mp4 已是压缩格式，直接 STORED 写入，避免无意义地 deflate 一遍 47 MB
+    STORED_SUFFIX = {".mp4", ".zip", ".png", ".jpg", ".jpeg", ".pdf"}
     product_zip = DIST / "product.zip"
     with zipfile.ZipFile(product_zip, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(agent_zip, "agent.zip", compress_type=zipfile.ZIP_STORED)
-        for f in PRODUCT_FILES + [x for x in PRODUCT_OPTIONAL if x != "demo.mp4"]:
+        for f in PRODUCT_FILES + PRODUCT_OPTIONAL:
             p = ROOT / f
-            if p.exists():
-                info = zipfile.ZipInfo(f, date_time=FIXED_TIME)
-                info.compress_type = zipfile.ZIP_DEFLATED
-                zf.writestr(info, p.read_bytes())
+            if not p.exists():
+                continue
+            info = zipfile.ZipInfo(f, date_time=FIXED_TIME)
+            info.compress_type = (
+                zipfile.ZIP_STORED if p.suffix.lower() in STORED_SUFFIX else zipfile.ZIP_DEFLATED
+            )
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, p.read_bytes())
 
     # ---------- 校验 ----------
     agent_mb = agent_zip.stat().st_size

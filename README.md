@@ -17,12 +17,12 @@ agent.zip
 │   ├── llm.py            # 模型客户端（重试 / 端点降级 / 白名单）
 │   └── business.py       # 一次完整业务编排
 ├── assets/
-│   ├── catalog.json      # 20 个方案 / 4 个价位档
+│   ├── catalog.json      # 59 个方案 / 4 个价位档 + 15 条彩蛋
 │   └── samples.json      # 回归样例
 └── miniprogram/          # 完整支付宝小程序工程
     ├── app.js / app.json / app.acss / mini.project.json
     ├── pages/            # index chat report box detail mine
-    ├── utils/            # emotion select api store data
+    ├── utils/            # emotion select api store custom tap profile
     └── backend/          # 可选模型代理（零依赖 Node）
 ```
 
@@ -85,6 +85,7 @@ python tools/mock_llm_server.py 18089      # 本地 mock 模型（另开终端�
 OPENAI_BASE_URL=http://127.0.0.1:18089/v1 DASHSCOPE_API_KEY=mock \
   python tools/selftest.py                 # 检测入口回归（10 条）
 python tools/check_miniprogram.py          # 小程序静态检查
+python tools/verify_delivery.py             # 交付物终检（按 需求.txt 逐条核对 dist/）
 node tools/check_mp_logic.js               # 小程序业务逻辑回归（与 Python 同源）
 python tools/gen_mp_data.py                # 改完词表/方案库后重新生成小程序 data.js
 ```
@@ -92,7 +93,8 @@ python tools/gen_mp_data.py                # 改完词表/方案库后重新生�
 ## 打包
 
 ```bash
-python build.py     # 产出 dist/agent.zip 与 dist/product.zip，并校验结构与体积
+python build.py                # 产出 dist/agent.zip 与 dist/product.zip，并校验结构与体积
+python tools/verify_delivery.py  # 解压后按赛题契约实跑检测入口，核对五个交付件
 ```
 
 ## 设计取舍
