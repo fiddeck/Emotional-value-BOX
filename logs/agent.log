@@ -360,3 +360,9 @@ ValueError: 模型 gpt-4 不在允许列表
 2026-11-26 00:39:02,264 INFO [agent.business] intent=vent prompt_len=5
 2026-11-26 00:39:02,264 WARNING [agent.business] crisis detected, switch to intervention
 2026-11-26 00:39:02,265 INFO [agent] done intent=crisis elapsed=0.06s
+2026-11-27 01:20:31,987 INFO [agent] selfcheck ok=True reason=None
+2026-11-27 01:22:39,728 INFO [agent] start version=0.0.1 python=3.13.17 prompt_len=16
+2026-11-27 01:22:39,798 INFO [agent.business] intent=vent prompt_len=16
+2026-11-27 01:23:08,550 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=459
+2026-11-27 01:23:08,550 INFO [agent.business] model picks=['hotspring-168', 'singing-bowl-198', 'counsel-online-150']
+2026-11-27 01:23:08,551 INFO [agent] done intent=vent elapsed=28.83s
