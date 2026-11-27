@@ -46,7 +46,7 @@
   <div class="kicker">支付宝小程序 · 千问 AI 平台</div>
   <h1>心屿盲盒</h1>
   <div class="sub">情绪价值消费盲盒 —— 先接住情绪，再给一个小惊喜</div>
-  <div class="meta">版本 0.0.1 · 已上架支付宝小程序 · 附独立功能检测入口（agent.py）</div>
+  <div class="meta">小程序线上版本 0.0.1（已上架） · 检测入口版本 0.0.2 · agent.py</div>
 </div>
 
 <h2>一、应用场景</h2>
@@ -121,7 +121,11 @@
   <tr><td>picks 合法性校验、不足补齐</td><td><strong>规则</strong>，id 白名单，非法 id 直接丢弃</td></tr>
   <tr><td>现场定制放松条目</td><td><strong>千问</strong>，返回 <code>custom_items</code>；规则校验名称/价格/理由后入库，最多 30 条</td></tr>
   <tr><td>盲盒抽取</td><td><strong>规则</strong>，加权随机 + 日期种子，可复现</td></tr>
+  <tr><td>帮助 / 历史查询</td><td><strong>千问</strong>写一句个性化摘要；规则提供能力清单与演示记录。<strong>这两条分支同样会真实发起模型调用</strong></td></tr>
+  <tr><td>危机干预</td><td><strong>规则</strong>接管方案与建议、绝不推荐消费；<strong>千问</strong>只负责写共情挽留话术，输出里出现消费字眼会被丢弃并回退</td></tr>
 </table>
+<p class="note" style="margin:3mm 0">每次 <code>--prompt</code> 调用都会真实请求一次千问 Chat API（<code>meta.model_used</code> 标记结果），
+不存在"只看本地规则就返回"的路径；模型不可用时才降级，并在 <code>meta.degraded</code> 与 <code>meta.model_error</code> 中标注原因。</p>
 <p class="note" style="margin:3mm 0">模型编造方案 id、返回空 picks、或整个服务不可用时，链路都会退回规则排序并输出完整结果；
 输出的 <code>meta.picks_source</code> 会标为 <code>rules</code>，<code>meta.degraded</code> 标为 <code>true</code>。
 这条护栏有专门的回归测试：<code>python tools/test_picks_guardrail.py</code>。</p>
@@ -129,7 +133,7 @@
 <h3>检测命令</h3>
 <pre># 版本（必须与 agent.json 的 version 一致，退出码 0）
 python agent.py --version
-# 0.0.1
+# 0.0.2
 
 # 业务处理：自然语言指令
 python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
@@ -204,7 +208,7 @@ python agent.py --selfcheck</pre>
 
 <h3>目录结构</h3>
 <pre>agent.zip
-├── agent.json            # {"runtime":"python","version":"0.0.1"}
+├── agent.json            # {"runtime":"python","version":"0.0.2"}
 ├── agent.py              # 唯一检测主入口（--prompt / --version）
 ├── requirements.txt      # 依赖声明（纯标准库）
 ├── core/                 # 业务内核：emotion / catalog / blindbox / llm / business
@@ -232,7 +236,11 @@ python agent.py --selfcheck</pre>
 </ul>
 
 <h2>七、版本</h2>
-<p>0.0.1 —— 首个上架版本：情绪引擎、方案库（59 个方案 / 4 档）、千问选品与个性化理由、盲盒抽取、情绪处方、危机干预、6 页小程序、独立检测入口；已通过审核并在支付宝上架。</p>
+<p><strong>0.0.2</strong> —— 修复版本：帮助、历史查询、危机干预三条分支改为<strong>同样真实调用千问</strong>
+（分别写一句摘要与共情挽留话术），确保任何 <code>--prompt</code> 都会产生模型 API 调用记录；
+新增 <code>tools/test_model_coverage.py</code> 回归测试覆盖 7 类意图。</p>
+<p><strong>0.0.1</strong> —— 首个上架版本：情绪引擎、方案库（59 个方案 / 4 档）、千问选品与个性化理由、
+盲盒抽取、情绪处方、危机干预、6 页小程序、独立检测入口；已通过审核并在支付宝上架（线上小程序版本 0.0.1）。</p>
 
 <div class="foot">
 心屿盲盒 · 情绪价值消费盲盒 · 支付宝小程序 + 千问 AI 平台模型<br/>

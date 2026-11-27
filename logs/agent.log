@@ -366,3 +366,35 @@ ValueError: 模型 gpt-4 不在允许列表
 2026-11-27 01:23:08,550 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=459
 2026-11-27 01:23:08,550 INFO [agent.business] model picks=['hotspring-168', 'singing-bowl-198', 'counsel-online-150']
 2026-11-27 01:23:08,551 INFO [agent] done intent=vent elapsed=28.83s
+2026-11-27 20:43:55,586 INFO [agent] start version=0.0.1 python=3.12.14 prompt_len=5
+2026-11-27 20:43:55,958 INFO [agent.business] intent=help prompt_len=5
+2026-11-27 20:43:55,958 WARNING [agent.business] qwen_call fail model=qwen3.6-flash: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-27 20:43:55,958 WARNING [agent.business] qwen_call fail model=qwen3.6-plus: 没有可用的模型端点（请检查 OPENAI_BASE_URL / DASHSCOPE_BASE_URL）
+2026-11-27 20:43:55,958 INFO [agent] done intent=help elapsed=0.38s
+2026-11-27 20:45:11,467 INFO [agent] start version=0.0.2 python=3.12.14 prompt_len=19
+2026-11-27 20:45:11,524 INFO [agent.business] intent=vent prompt_len=19
+2026-11-27 20:45:11,545 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=336
+2026-11-27 20:45:11,545 INFO [agent.business] model picks=['escape-78', 'sunrise-0', 'hotpot-46']
+2026-11-27 20:45:11,545 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-27 20:45:12,160 INFO [agent] start version=0.0.2 python=3.12.14 prompt_len=19
+2026-11-27 20:45:12,207 INFO [agent.business] intent=vent prompt_len=19
+2026-11-27 20:45:12,228 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=252
+2026-11-27 20:45:12,228 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-27 20:45:12,228 INFO [agent] done intent=vent elapsed=0.06s
+2026-11-27 20:45:12,828 INFO [agent] start version=0.0.2 python=3.12.14 prompt_len=19
+2026-11-27 20:45:12,882 INFO [agent.business] intent=vent prompt_len=19
+2026-11-27 20:45:12,899 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=209
+2026-11-27 20:45:12,899 INFO [agent.business] picks fallback to rules, pool=6
+2026-11-27 20:45:12,903 INFO [agent] done intent=vent elapsed=0.08s
+2026-11-27 20:45:13,755 INFO [agent] start version=0.0.2 python=3.12.14 prompt_len=19
+2026-11-27 20:45:13,819 INFO [agent.business] intent=vent prompt_len=19
+2026-11-27 20:45:13,839 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=472
+2026-11-27 20:45:13,839 INFO [agent.custom] custom items added=1 total=1
+2026-11-27 20:45:13,851 INFO [agent.business] custom items added: ['便利店热可可']
+2026-11-27 20:45:13,851 INFO [agent.business] model picks=['custom-df14807a', 'escape-78', 'sunrise-0']
+2026-11-27 20:45:13,851 INFO [agent] done intent=vent elapsed=0.09s
+2026-11-27 20:45:13,942 INFO [agent] start version=0.0.2 python=3.12.14 prompt_len=19
+2026-11-27 20:45:13,993 INFO [agent.business] intent=vent prompt_len=19
+2026-11-27 20:45:14,013 INFO [agent.llm] model=qwen3.6-flash style=openai attempt=0 ok chars=478
+2026-11-27 20:45:14,013 INFO [agent.business] model picks=['custom-df14807a', 'custom-df14807a', 'sunrise-0']
+2026-11-27 20:45:14,013 INFO [agent] done intent=vent elapsed=0.06s

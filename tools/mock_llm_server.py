@@ -15,7 +15,22 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODE = os.environ.get("MOCK_MODE", "ok")
+HIT_FILE = os.environ.get("MOCK_HIT_FILE", "")     # 每收到一次请求就追加一行，供测试统计调用次数
 _hits = {"n": 0}
+
+PLAIN_CRISIS = ("你说的这些，我听见了。这一刻不用一个人扛，"
+                "请立刻联系一个此刻能陪着你的人，或拨打全国统一心理援助热线 12356。")
+PLAIN_TEXT = "我能听懂你的情绪，然后帮你挑三个今晚就能做的方案。"
+
+
+def _record_hit(path: str) -> None:
+    if not HIT_FILE:
+        return
+    try:
+        with open(HIT_FILE, "a", encoding="utf-8") as fh:
+            fh.write(path + "\n")
+    except OSError:
+        pass
 
 CONTENT = {
     "emotion_label": "委屈",
@@ -45,6 +60,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        _record_hit(self.path)
         # 只认 OpenAI 兼容路径，其余返回 404，用来验证端点自动切换
         if not self.path.endswith("/chat/completions"):
             self._send(404, {"error": {"message": "no such endpoint: " + self.path}})
@@ -53,6 +69,21 @@ class Handler(BaseHTTPRequestHandler):
         n = _hits["n"]
         length = int(self.headers.get("Content-Length") or 0)
         req = json.loads(self.rfile.read(length) or b"{}")
+
+        # 纯文本模式的系统提示（帮助/历史/危机）直接回一段自然语言，模拟模型不返回 JSON
+        system_text = "".join(str(m.get("content") or "")
+                              for m in req.get("messages", [])
+                              if m.get("role") == "system")
+        if "只输出这句话" in system_text or "只输出这段文字" in system_text:
+            content = PLAIN_CRISIS if "危机" in system_text else PLAIN_TEXT
+            self._send(200, {
+                "id": "mock-plain-" + str(n),
+                "object": "chat.completion",
+                "model": "qwen3.6-flash",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": content},
+                             "finish_reason": "stop"}],
+            })
+            return
         # 把本地规则初判"回声"回来，模拟一个真实但守规矩的模型，便于验证融合逻辑
         user_text = ""
         for m in req.get("messages", []):
