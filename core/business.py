@@ -1,13 +1,9 @@
-"""业务编排层：把「情绪倾诉 -> 情绪分级 -> 消费方案 -> 盲盒 -> 情绪处方」
-串成一次完整业务处理。
+"""一次完整处理：识别情绪、给方案、抽盲盒、写处方。
 
-分工（模型负责判断，规则负责边界）
-- 模型（千问）：语义情绪理解、强度判断、**从候选池里选哪 3 个方案**并给出个性化理由、共情话术。
-- 规则（emotion）：危机识别、等级阈值、预算过滤、候选池生成、结果校验与补齐。
-- 本地库（catalog + blindbox）：方案数据与盲盒抽取，保证离线可用、同一天可复现。
-
-模型输出的 picks 只是"建议"，必须通过 id 白名单校验才会生效；
-模型不可用时整条链路自动退回规则结果，业务不中断。
+规则先把确定性的部分算出来（情绪、等级、候选池），再让千问在这份结论上做判断：
+改标签和强度、从候选里挑三个并写理由、写共情话术。
+模型返回的 picks 要过 id 白名单，不合法就丢掉，不够用规则顺序补齐。
+模型整体不可用时，结果退回规则版本，字段一个不变。
 """
 from __future__ import annotations
 
@@ -286,10 +282,10 @@ def _local_combo(pool: Sequence[Dict[str, Any]], emo: emotion.Emotion,
 def _resolve_candidates(raw: Any, pool: Sequence[Dict[str, Any]],
                         extra: Sequence[Dict[str, Any]] = (),
                         limit: int = MARKET_SIZE) -> Tuple[List[Dict[str, Any]], str]:
-    """校验模型给的 picks：id 必须在池内、去重、理由长度合理，不足则用规则顺序补齐。
+    """校验模型给的 picks：id 必须在池内、去重、理由长度合理，不足的用规则顺序补齐。
 
-    这是"模型建议、规则把关"的关键一环：模型编造 id 或格式跑偏时，
-    业务仍然输出 3 个合法方案，并把来源标记为 rules。
+    模型编 id、少给、给重复都很常见，这里兜住，保证最后一定是三个合法方案。
+    只要有一个来自模型，来源就标 model，否则标 rules。
     """
     by_id = {c["id"]: c for c in pool}
     for idx, item in enumerate(extra):

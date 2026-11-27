@@ -1,10 +1,8 @@
-"""情绪识别与分级：纯规则实现，不依赖网络与模型。
+"""情绪识别与分级，纯本地规则，不联网。
 
-设计原则
-1. 检测入口必须"即使模型不可用也能给出业务结果"，因此情绪识别先由本地词典给出
-   可复现的基线结论，再让模型做语义增强（改写共情话术、修正标签）。
-2. 危机（自伤/自杀）识别永远走规则且优先级最高，绝不交给模型决定。
-3. 所有阈值集中在 LEVEL_RULES 中，方便调参。
+小程序和检测入口用的是同一份词表。词表先给出可复现的初判，模型只在上面做修正，
+所以模型挂了也不影响给出结果。危机词单独一套，命中就不再往下走。
+几个阈值都集中在 LEVEL_RULES，调的时候只改那里。
 """
 from __future__ import annotations
 
@@ -12,8 +10,7 @@ import re
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Tuple
 
-# ---------------------------------------------------------------- 词表
-
+# 关键词表
 # 标签 -> (效价 valence, 唤醒 arousal, 关键词)
 # valence: -1 极负面 ~ +1 极正面；arousal: 0 平静 ~ 1 激动
 FAMILIES: Dict[str, Tuple[float, float, Tuple[str, ...]]] = {
@@ -59,13 +56,13 @@ FAMILIES: Dict[str, Tuple[float, float, Tuple[str, ...]]] = {
     )),
 }
 
-# 否定前缀：把正面/负面翻转（"不开心" -> 失落）
+# 否定前缀：把正面/负面翻转
 NEGATED = {
     "不开心": "失落", "不高兴": "失落", "不快乐": "失落", "笑不出来": "失落",
     "不顺利": "失落", "没意思": "麻木", "不想上班": "疲惫",
 }
 
-# 危机信号：必须最先命中，且一旦命中不再推荐消费
+# 危机信号词
 CRISIS_WORDS = (
     "不想活", "不想活了", "自杀", "轻生", "结束生命", "活不下去", "活着没意思",
     "活着没意义", "自残", "割腕", "跳楼", "伤害自己", "了断", "遗书","自我切割", "自我伤害", "自我了断", "自我了结", "自我结束", "自我终结",
@@ -75,17 +72,17 @@ CRISIS_WORDS = (
 INTENSIFIERS = ("特别", "非常", "极其", "超级", "巨", "贼", "太", "爆", "真的",
                 "好", "很", "巨他妈", "他妈的", "特么", "tmd", "tm", "他妈", "无敌")
 
-# 长期性词：说明不是一时情绪，强度上调（"最近""每天"往往比感叹号更能说明问题）
+# 时间性词语
 CHRONIC = ("每天", "最近", "一直", "好几", "三天", "一周", "反复", "总是",
            "已经", "很久", "持续")
 
-# 弱化词：说明当事人自己也在往下调（"有点烦"不该被当成"非常痛苦"）
+# 弱化词
 SOFTENERS = ("有点", "稍微", "一点点", "还好", "有些")
 
 # 高危但不构成危机：必须给出重度方案，不能被一句"有点"降级
 SEVERE_MARKERS = ("崩溃", "撑不住", "撑不下去", "熬不住", "扛不住", "顶不住")
 
-# 分级阈值：按 (level, 名称, 建议价格带, 说明)
+# 分级阈值：按 (level, 名称, 建议价格带, +说明)
 LEVEL_RULES = (
     ("crisis", "危机状态", (0, 0), "不给消费建议，先给专业支持"),
     ("severe", "重度内耗", (128, 600), "需要一段结构化的疗愈体验"),
@@ -155,7 +152,7 @@ def detect(text: str) -> Emotion:
     top_score, label, hits = scored[0]
     val, aro, _ = FAMILIES[label]
 
-    # 4) 强度：基础 2 + 修饰词 + 标点/感叹 + 多族共现
+    # 4) 设定强度：基础 2 + 修饰词 + 标点/感叹 + 多族共现
     intensity = 2
     if any(w in low for w in INTENSIFIERS):
         intensity += 1
@@ -173,7 +170,7 @@ def detect(text: str) -> Emotion:
         intensity = max(intensity, 4)
     intensity = max(1, min(5, intensity))
 
-    # 5) 效价：按命中族数加权平均（避免单一词过拟合）
+    # 5) 按命中族数加权平均（避免单一词过拟合）
     total = sum(s for s, _, _ in scored)
     valence = sum(FAMILIES[f][0] * s for s, f, _ in scored) / total
     arousal = sum(FAMILIES[f][1] * s for s, f, _ in scored) / total
@@ -192,7 +189,6 @@ def _grade(valence: float, intensity: int, label: str,
            severe_flag: bool = False) -> Tuple[str, str]:
     if label == "开心" and valence > 0.35:
         return "good", "状态不错"
-    # "崩溃/撑不住/熬不住"本身就是重度信号，不该因为措辞平淡被判成中度
     if severe_flag or intensity >= 5 or valence <= -0.72:
         return "severe", "重度内耗"
     if intensity >= 3 or valence <= -0.5:

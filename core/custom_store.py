@@ -1,14 +1,8 @@
-"""自定义放松条目：千问现场生成的方案，落盘保存，最多 30 条。
+"""千问现场生成的方案，落盘保存，最多 30 条。
 
-存储位置优先级：
-    AGENT_CUSTOM_STORE 环境变量指定的文件
-    $AGENT_LOG_DIR/custom_items.json
-    包内 ./custom_items.json（最后兜底，可能不可写）
-
-约束
-- 最多 30 条，超出后淘汰最旧的一条（FIFO）；
-- 按名称去重，同名不重复添加；
-- 只接受经过校验的字段（名称/价格/分类/标签/理由），模型不能塞任意结构。
+文件位置按顺序找：AGENT_CUSTOM_STORE → $AGENT_LOG_DIR/custom_items.json → 包内。
+写进去之前会校验字段（名称、价格、分类、标签、理由），同名去重，
+超过 30 条淘汰最旧的。模型没法往这里塞任意结构。
 """
 from __future__ import annotations
 

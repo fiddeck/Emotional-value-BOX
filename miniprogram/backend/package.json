@@ -1,6 +1,6 @@
 {
   "name": "heart-isle-backend",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "private": true,
   "description": "心屿盲盒 · 模型代理后端（零依赖）",
   "main": "server.js",

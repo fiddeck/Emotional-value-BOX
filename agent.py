@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""心屿盲盒 · 千问独立功能检测主入口。
+"""心屿盲盒的检测主入口。
 
-用法
     python agent.py --version
     python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
 
-约定
-- 成功退出码 0，失败非 0（参数错误 2，运行失败 1）；
-- stdout 只输出一行业务 JSON（可解析），过程日志写 stderr 与 $AGENT_LOG_DIR/agent.log；
-- 仅使用 Python 3.12 标准库，无第三方依赖，无需联网安装。
+成功退出 0，参数错误 2，运行失败 1。stdout 只打一行 JSON，
+其余日志写到 stderr 和 $AGENT_LOG_DIR/agent.log。只用了 Python 3.12 标准库，不用装依赖。
 """
 from __future__ import annotations
 

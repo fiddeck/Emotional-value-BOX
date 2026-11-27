@@ -29,7 +29,7 @@ Page({
     devMode: false,
     devTaps: 0,
     enableAlipayProfile: false,
-    version: appConfig.VERSION || '0.0.1'
+    version: appConfig.VERSION || '0.0.3'
   },
 
   onShow() {

@@ -1,22 +1,14 @@
-"""千问模型客户端：仅使用标准库（urllib），零第三方依赖。
+"""千问客户端，只用 urllib，没有第三方依赖。
 
-环境变量（赛题预置，禁止硬编码）
-- DASHSCOPE_API_KEY   Bearer token
-- OPENAI_BASE_URL     兼容 OpenAI 格式的地址，**以 /v1 结尾** → 直接拼 /chat/completions
-- DASHSCOPE_BASE_URL  DashScope 地址，**以 /api/v1 结尾** → 拼 /services/aigc/text-generation/generation
+地址全部从环境变量拼，代码里不写死 URL：
+- DASHSCOPE_API_KEY 当 Bearer token
+- OPENAI_BASE_URL，以 /v1 结尾
+- DASHSCOPE_BASE_URL，以 /api/v1 结尾
 
-端点推导（按优先级尝试，任一可用即返回）
-1. OPENAI_BASE_URL + /chat/completions                       （OpenAI 兼容格式，最常用）
-2. OPENAI_BASE_URL 去掉 /v1 后 + /api/v1/services/aigc/...    （同主机的 DashScope 原生）
-3. DASHSCOPE_BASE_URL + /services/aigc/text-generation/generation（DashScope 原生，路径与 /api/v1 正好衔接）
-4. DASHSCOPE_BASE_URL + /chat/completions                    （网关把 /api/v1 做成 OpenAI 兼容时）
-
-约定
-- 只调用 Chat Completions / 原生文本生成，不用 Responses API、不用内置工具、不上传文件；
-- 模型限定赛题白名单；
-- 429 / 5xx / 超时按 Retry-After 与指数退避重试；
-- 404 / 405 / 400 / 415 / 422 视为"端点形态不匹配"，自动换下一个候选端点；
-- 401 / 403 视为鉴权问题，直接报错（换端点也没用）。
+候选地址按顺序试，第一个能用的就返回：OPENAI 兼容的 /chat/completions、
+同主机的 DashScope 原生路径、DASHSCOPE 的兼容路径和原生路径。
+400/404/405/415/422 说明地址形态不对，换下一个；401/403 是鉴权问题，换地址也没用，直接报错。
+429 和 5xx 按 Retry-After 和指数退避重试。只调 Chat Completions，不用内置工具、不上传文件。
 """
 from __future__ import annotations
 
@@ -32,6 +24,7 @@ from urllib.parse import urlsplit
 
 LOG = logging.getLogger("agent.llm")
 
+#允许调用的模型
 ALLOWED_MODELS = (
     "deepseek-v4-flash", "deepseek-v4-flash-0731", "deepseek-v4-pro",
     "qwen3-tts-flash", "qwen3.6-flash", "qwen3.6-plus",

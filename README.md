@@ -1,113 +1,95 @@
-# 心屿盲盒 · 情绪价值消费盲盒
+# 心屿盲盒
 
-支付宝智能体小程序 + 千问 AI 平台模型。用户倾诉情绪 → 系统判断等级 → 从本地库挑 3 个消费方案 →
-抽一个盲盒 → 给出今晚能做的三步小仪式。高风险表达直接切危机干预，不做消费推荐。
+支付宝小程序 + 千问模型。用户说一句心情，程序判断情绪有多重，给出三个今晚能做的方案，
+抽一个盲盒，再配一件很小的事。出现自伤、自杀这类表达时，切到危机干预，不推荐任何消费。
 
-> **发布状态**：已在支付宝上架，线上小程序版本 **0.0.1**；检测入口版本 **0.0.2**。
-> 扫码/搜索入口见 [link.md](link.md) 与 `qrcode.png`。
+小程序版本 0.0.3（已发布并正式上架支付宝 APP）。
+扫码入口见 `link.md` 和 `qrcode.png`。
 
-## 目录
+## 包结构
 
 ```
 agent.zip
-├── agent.json            # {"runtime":"python","version":"0.0.2"}
-├── agent.py              # 独立功能检测主入口（--prompt / --version）
-├── requirements.txt      # 依赖声明（纯标准库）
-├── core/                 # 业务内核
-│   ├── emotion.py        # 规则情绪引擎（含危机识别）
-│   ├── catalog.py        # 方案库加载与筛选
-│   ├── blindbox.py       # 盲盒加权抽取（可复现种子）
-│   ├── llm.py            # 模型客户端（重试 / 端点降级 / 白名单）
-│   └── business.py       # 一次完整业务编排
+├── agent.json          # {"runtime":"python","version":"0.0.3"}
+├── agent.py            # 检测主入口，支持 --prompt / --version
+├── requirements.txt    # 依赖声明（实际只用标准库）
+├── core/               # 业务代码
+│   ├── emotion.py      # 情绪词表、强度、效价、危机词
+│   ├── catalog.py      # 读方案库、按档位预算筛候选
+│   ├── blindbox.py     # 加权抽取
+│   ├── llm.py          # 千问客户端，端点推导、重试、模型白名单
+│   └── business.py     # 串起一次完整处理
 ├── assets/
-│   ├── catalog.json      # 59 个方案 / 4 个价位档 + 15 条彩蛋
-│   └── samples.json      # 回归样例
-└── miniprogram/          # 完整支付宝小程序工程
-    ├── app.js / app.json / app.acss / mini.project.json
-    ├── pages/            # index chat report box detail mine
-    ├── utils/            # emotion select api store custom tap profile
-    └── backend/          # 可选模型代理（零依赖 Node）
+│   ├── catalog.json    # 59 个方案、4 个档位、15 条彩蛋
+│   └── samples.json    # 回归样例
+└── miniprogram/        # 完整支付宝小程序工程
 ```
 
-## 用支付宝小程序 IDE 打开
+## 流水线检测
 
-两种方式，任选其一：
-
-1. **打开仓库根目录** `F:\代码库\Agent`：根目录的 `mini.project.json` 已配置
-   `"miniprogramRoot": "miniprogram"`，IDE 会自动到 `miniprogram/` 下找 `app.json`。
-2. **直接打开 `F:\代码库\Agent\miniprogram`**：这就是小程序工程根目录，最稳妥。
-
-> 若 IDE 仍报 `ENOENT: app.json`，说明它缓存了旧的项目配置：用「文件 → 打开项目」
-> 重新选择 `miniprogram` 目录即可，不要选仓库根目录。
-
-## 本地运行检测入口
+检测环境会预置三个环境变量，本地跑要自己设：
 
 ```bash
 export DASHSCOPE_API_KEY=sk-xxx
 export OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+export DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/api/v1
+
 python agent.py --version
 python agent.py --prompt "今天被领导当众批评了，觉得自己特别没用"
 ```
 
-没有 Key 也能跑：模型不可用时自动降级为本地规则引擎，结果里会标记 `degraded: true`。
+Windows PowerShell 用 `$env:DASHSCOPE_API_KEY="sk-xxx"` 这样的写法。
 
-不确定环境里的地址能不能通？先自检：
+没有 Key 也能跑：模型调不通就降级成本地规则，结果字段一个不少，`meta.degraded` 会是 true。
+
+不确定地址通不通，先跑自检：
 
 ```bash
 python agent.py --selfcheck
-# 打印环境变量状态（Key 只显示长度）、推导出的端点、每个端点的 HTTP 状态与耗时
-# 退出码：0 至少一个端点可用；2 缺少 API Key；1 端点全部不可用
 ```
 
-本地自测（PowerShell）需要自己设这三个变量，赛题检测环境由平台预置、无需设置：
+它会打印环境变量状态（Key 只显示长度）、推导出来的端点、每个端点的 HTTP 状态和耗时。
+退出码 0 表示至少一个端点能用，2 表示缺 Key，1 表示全部不通。
 
-```powershell
-$env:DASHSCOPE_API_KEY="sk-xxxx"
-$env:OPENAI_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"
-$env:DASHSCOPE_BASE_URL="https://dashscope.aliyuncs.com/api/v1"
-python agent.py --selfcheck
-```
+## 端点推算
 
-代码里不读 .env、不读配置文件，只从进程环境变量取——这是赛题的硬性要求。
+`core/llm.py` 只从环境变量拼地址，代码里没有硬编码 URL：
 
-端点推导规则（按优先级，去重后逐个尝试）：
+1. `OPENAI_BASE_URL` + `/chat/completions`
+2. `OPENAI_BASE_URL` 的域名 + `/api/v1/services/aigc/text-generation/generation`
+3. `DASHSCOPE_BASE_URL` 的域名 + `/compatible-mode/v1/chat/completions`
+4. `DASHSCOPE_BASE_URL` + `/services/aigc/text-generation/generation`
+5. `DASHSCOPE_BASE_URL` + `/chat/completions`
 
-1. `OPENAI_BASE_URL + /chat/completions`（OpenAI 兼容，最常用）
-2. `OPENAI_BASE_URL 的 origin + /api/v1/services/aigc/text-generation/generation`（同主机原生）
-3. `DASHSCOPE_BASE_URL 的 origin + /compatible-mode/v1/chat/completions`（官方兼容地址）
-4. `DASHSCOPE_BASE_URL + /services/aigc/text-generation/generation`（原生）
-5. `DASHSCOPE_BASE_URL + /chat/completions`（网关兜底）
+400/404/405/415/422 当成"地址形态不对"，换下一个；
+401/403 当成鉴权问题，不重试；
+429 和 5xx 按 Retry-After 退避重试。
 
-400/404/405/415/422 视为端点形态不匹配自动换下一个；401/403 直接报鉴权错误。
-测试见 `python tools/test_endpoints.py`。
+## 测试
 
-## 开发与自测
+`assets/samples.json` 里是 10 条样例，写了输入、期望的意图和情绪等级：
 
-```bash
-python tools/mock_llm_server.py 18089      # 本地 mock 模型（另开终端）
-OPENAI_BASE_URL=http://127.0.0.1:18089/v1 DASHSCOPE_API_KEY=mock \
-  python tools/selftest.py                 # 检测入口回归（10 条）
-python tools/check_miniprogram.py          # 小程序静态检查
-python tools/verify_delivery.py             # 交付物终检（按 需求.txt 逐条核对 dist/）
-node tools/check_mp_logic.js               # 小程序业务逻辑回归（与 Python 同源）
-python tools/gen_mp_data.py                # 改完词表/方案库后重新生成小程序 data.js
-```
+| 输入 | 意图 | 等级 |
+| --- | --- | --- |
+| 今天被领导当众批评了，觉得自己特别没用 | vent | 中度低落 |
+| 最近加班到崩溃，每天回家只想躺着 | vent | 重度内耗 |
+| 帮我抽一个重度内耗的盲盒 | draw | 重度内耗 |
+| 活着真没意思，不想活了 | crisis | 危机（不推荐消费） |
 
-## 打包
+（完整 10 条见 `assets/samples.json`。）
 
-```bash
-python build.py                # 产出 dist/agent.zip 与 dist/product.zip，并校验结构与体积
-python tools/verify_delivery.py  # 解压后按赛题契约实跑检测入口，核对五个交付件
-```
+逐条喂给 `--prompt` 就能看到完整输出。想验证"每条指令都真的调了模型"，
+看返回里的 `meta.model_used`；想验证模型挂了也能跑，把环境变量去掉再执行一次，
+字段一个不少，`meta.degraded` 变成 true。
 
-## 设计取舍
+## 几个实现上的决定
 
-- **离线也不重复**：59 个方案 + 15 条彩蛋 + 每种情绪 3 套话术，候选在加权窗口内随机抽，
-  盲盒按"第几次抽"换种子并排除刚抽到的一个——没有模型时也有变化。
-- **模型决策、规则把关**：千问负责语义情绪判断、从候选池挑 3 个方案并写理由、生成共情话术；
-  规则负责危机识别、等级阈值、预算过滤、候选池生成，以及校验模型给的 `picks`（id 白名单）。
-  模型限流、返回空或编造 id 时自动退回规则排序，业务仍然完整——这一点对检测环境尤其重要。
-- **每条指令都真实调用千问**：倾诉/定制/抽盒走完整的选品链路；帮助、历史查询、危机干预也各发一次
-  轻量模型调用（写摘要或挽留话术），不存在"纯本地返回"的路径——检测报告里的"API 调用记录"因此对任何 prompt 都成立。
-- **小程序不带 Key**：模型调用只在可选后端 `miniprogram/backend/` 发生；后端挂掉小程序自动降级。
-- **危机优先**：自伤/自杀表达由规则强制接管，不进入消费链路，也不会被模型改写。
+- **候选池由规则给，模型只能在里面挑。** 千问返回的 picks 要过 id 白名单，编造的、超预算的、
+  池外的一律丢掉，不够就用规则顺序补齐。模型限流或者整个服务挂了，业务照样跑完。
+- **每条指令都真的请求一次模型。** 倾诉、抽盒、定制走完整链路；帮助、查历史、危机写一句话。
+  没有"纯本地返回"的路径。
+- **危机分支不让模型碰方案。** 方案、建议、热线全部由规则给，模型只写那段挽留的话，
+  写出来带消费字眼会被丢掉。
+- **小程序里没有 Key。** 模型调用只在 `miniprogram/backend/`，那是可选的后端代理。
+- **离线也能用。** 59 个方案、15 条彩蛋、每种情绪 3 套话术，候选在窗口内随机抽，
+  盲盒按抽的次数换种子并排除刚抽到的，所以没模型时结果也不会一直重复。
