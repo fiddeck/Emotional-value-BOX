@@ -1,4 +1,4 @@
-// 心屿盲盒 · 小程序入口
+// 小程序入口
 var config = require('./config.js');
 var profile = require('./utils/profile.js');
 

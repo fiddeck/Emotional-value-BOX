@@ -43,7 +43,7 @@ function classify(prompt) {
   return 'vent';
 }
 
-// 离线时的"本地组合"：从现有方案里拼一条，保证定制请求也有回应
+// 离线时的"本地组合"
 function localCombo(pool, levelName, seed) {
   var usable = pool.filter(function (c) { return c.price <= 200; });
   if (usable.length < 2) return null;
@@ -121,7 +121,7 @@ function analyzeLocal(prompt, opts) {
     }
   }
 
-  // 危机优先：不进入选品流程，也不调用模型
+  // 危机优先，不进入选品流程，也不调用模型
   if (emo.crisis) {
     return {
       intent: 'vent',
@@ -207,7 +207,8 @@ function analyzeLocal(prompt, opts) {
   };
 }
 
-// 后端模型决策：返回 picks 只在通过 id 白名单校验后才生效
+// 后端模型决策
+// 返回 picks 只在通过 id 白名单校验后才生效
 function decide(result) {
   var app = getApp();
   var url = app && app.globalData && app.globalData.config ? app.globalData.config.backendUrl : '';
@@ -291,7 +292,7 @@ function analyze(prompt, opts) {
 }
 
 function drawBox(result) {
-  // 每次开盒自增计数并排除最近抽到过的方案：再抽一个一定换结果
+  // 每次开盒自增计数并排除最近抽到过的方案
   var index = store.bumpDraw();
   var exclude = store.recentDrawnIds(1);   // 只排除刚抽到的，既不连抽同一个，又保留随机
   var box = sel.draw(result.candidates, result.prompt + '|' + result.emotion.level,

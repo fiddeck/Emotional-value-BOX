@@ -1,6 +1,6 @@
-// 本文件由 tools/gen_mp_data.py 自动生成，请勿手工修改。
+// 本文件由 tools/gen_mp_data.py 自动生成，光改这里的没用喵
 // 数据源：core/emotion.py（情绪词表）+ assets/catalog.json（方案库）
-// 重新生成：python tools/gen_mp_data.py
+// 重新生成：python tools/gen_mp_data.py，改的我好苦哇，各种刁钻的我都想了一遍
 module.exports = {
   "FAMILIES": {
     "委屈": {
