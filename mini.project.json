@@ -25,11 +25,14 @@
     "demo录制脚本.md",
     "cover.png",
     "qrcode.png",
+    "logo.png",
     "Qwen.png",
     "apikey.txt",
     "需求.txt",
     "提交清单.md",
     "miniprogram/backend/**",
-    "miniprogram/mini.project.json"
+    "miniprogram/mini.project.json",
+    "demo.mp4",
+    ".gitignore"
   ]
 }
